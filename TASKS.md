@@ -14,14 +14,14 @@
 - [x] Giao diện M3: danh sách thiết bị đã xác nhận (chỉ xem; lọc, sửa, chi tiết làm ở GĐ3)
 - [x] Build, chạy cả ứng dụng, mở được từ máy khác trong mạng (F16)
 
-## GĐ2. Cảnh báo và chỉ vị trí trên PDF — đang làm
+## GĐ2. Cảnh báo và chỉ vị trí trên PDF — xong
 - [x] Bảng giới hạn kiểm tra trong cơ sở dữ liệu, làm sẵn cho máy biến dòng; cột cảnh báo của biên bản; migration (F11, F4)
 - [x] Bộ kiểm tra quy tắc R1–R5, gộp theo dòng, kèm trang và khung vị trí (F4, F5)
 - [x] Tính lại cảnh báo khi đọc xong, sửa, xác nhận, đổi giới hạn; nút "Đúng rồi"; API giới hạn (F4, F11)
 - [x] Giao diện M1: cột và ô số cảnh báo (F4)
 - [x] Giao diện M2: thẻ Cảnh báo, bấm để nhảy tới vị trí, nhãn trên ô, báo trùng kèm đường dẫn (F4, F5)
 - [x] Giao diện M3: thẻ Giới hạn kiểm tra, thêm, sửa, tắt (F11)
-- [ ] Thử thật với file mẫu: đúng các cảnh báo C5, C6 (F4)
+- [x] Thử thật với file mẫu: đúng các cảnh báo C5, C6 (F4)
 
 ## GĐ3. Thiết bị và xuất Excel — chưa làm
 
