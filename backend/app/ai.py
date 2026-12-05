@@ -37,6 +37,7 @@ MSG_BUSY = "Dịch vụ AI đang quá tải. File đã được lưu, bấm Đ�
 MSG_NO_KEY = "Máy chủ chưa có khóa dịch vụ AI. Báo người quản trị máy chủ dán khóa vào file .env."
 MSG_BAD_MODEL = "Tên model AI trong file .env không đúng. Báo người quản trị máy chủ."
 MSG_BAD_PDF = "File PDF bị hỏng hoặc có mật khẩu, không mở được."
+MSG_BAD_ANSWER = "AI trả về dữ liệu không đọc được. Bấm Đọc lại để thử lần nữa."
 
 
 def model_name() -> str:
@@ -126,7 +127,24 @@ Cách điền:
 - bang: mỗi bảng kết quả đo một mục, theo đúng thứ tự trong biên bản. muc là số mục (ví dụ "11.3"), ten là tên phép thử bằng tiếng Việt, dieu_kien là điều kiện ghi kèm (ví dụ "Nhiệt độ 27 °C"), gioi_han là câu giới hạn/tiêu chuẩn chấp nhận in kèm bảng (nguyên văn; dòng "giá trị cho phép" bỏ trống thì chép cả phần để trống).
   - cot: các cột của bảng. loai = "nhan" cho cột tên/mô tả (sơ đồ đo, cuộn dây, pha...), "gia_tri" cho cột chứa kết quả đo. Cột giá trị theo pha thì ghi pha (A/B/C). don_vi là đơn vị của cột (ví dụ "GΩ", "%", "Ω", "V", "mA"), không có thì "".
   - dong: mỗi dòng của bảng, o có đúng số ô bằng số cột. Ô gộp nhiều dòng (ví dụ cột Phase) thì chép giá trị vào từng dòng. Dòng thuộc một pha thì ghi pha của dòng.
-  - Bảng kéo sang trang sau vẫn là một bảng; mỗi ô ghi đúng trang của ô đó."""
+  - Bảng kéo sang trang sau vẫn là một bảng; mỗi ô ghi đúng trang của ô đó.
+
+Trả lời bằng đúng một đối tượng JSON theo khuôn (JSON Schema) dưới đây, đủ mọi trường, không viết gì khác ngoài JSON:
+""" + json.dumps(D.AI_SCHEMA, ensure_ascii=False)
+
+
+def parse_answer(text: str) -> dict:
+    """Lấy đối tượng JSON trong câu trả lời (bỏ phần rào ``` nếu có) và đưa về đúng khuôn."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        raise AIError(MSG_BAD_ANSWER)
+    try:
+        data = json.loads(text[start:end + 1])
+    except json.JSONDecodeError as e:
+        raise AIError(MSG_BAD_ANSWER) from e
+    if not isinstance(data, dict):
+        raise AIError(MSG_BAD_ANSWER)
+    return D.coerce(data)
 
 
 def _content(images: list[tuple[bytes, int, int]], first_page: int, total: int) -> list[dict]:
@@ -151,7 +169,8 @@ def call_claude(content: list[dict]) -> dict:
         params = dict(
             model=model, max_tokens=64000, system=SYSTEM,
             messages=[{"role": "user", "content": content}],
-            output_config={"format": {"type": "json_schema", "schema": D.AI_SCHEMA}, "effort": "high"},
+            # Khuôn dữ liệu nằm trong hướng dẫn, không ép bằng json_schema: khuôn quá lớn, dịch vụ từ chối
+            output_config={"effort": "high"},
         )
         # Model đời mới: nếu bộ lọc an toàn từ chối nhầm, dịch vụ tự chuyển sang model dự phòng
         if model.startswith(("claude-sonnet-5-5", "claude-opus-5", "claude-fable-5")):
@@ -189,11 +208,8 @@ def call_claude(content: list[dict]) -> dict:
         raise AIError("Dịch vụ AI từ chối đọc biên bản này. Hãy kiểm tra lại file hoặc nhập tay.")
     if msg.stop_reason == "max_tokens":
         raise AIError("Biên bản quá dài, AI chưa chép hết trong một lần. Báo người quản trị máy chủ.")
-    text = next((b.text for b in msg.content if b.type == "text"), "")
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError as e:
-        raise AIError("AI trả về dữ liệu không đọc được. Bấm Đọc lại để thử lần nữa.") from e
+    text = "".join(b.text for b in msg.content if b.type == "text")
+    return parse_answer(text)
 
 
 def read_report(pdf_path: Path) -> tuple[dict, int]:

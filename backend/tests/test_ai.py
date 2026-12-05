@@ -125,9 +125,10 @@ def test_request_uses_model_from_env_and_schema(monkeypatch):
     seen = {}
     _fake_client(monkeypatch, _message(json.dumps({"ok": 1})), seen)
     monkeypatch.setenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
-    assert ai.call_claude([{"type": "text", "text": "x"}]) == {"ok": 1}
+    assert ai.call_claude([{"type": "text", "text": "x"}])["bang"] == []
     assert seen["model"] == "claude-sonnet-5-5"
-    assert seen["output_config"]["format"]["schema"] is D.AI_SCHEMA
+    assert "format" not in seen["output_config"]  # khuôn quá lớn để dịch vụ ép, nên mô tả trong hướng dẫn
+    assert json.dumps(D.AI_SCHEMA, ensure_ascii=False) in seen["system"]
     assert seen["fallbacks"] == "default"
 
 
@@ -141,3 +142,30 @@ def test_new_key_in_env_file_is_used_without_restart(monkeypatch, tmp_path):
     ai.call_claude([])
     import os
     assert os.environ["ANTHROPIC_API_KEY"] == "khoa-moi"
+
+
+def test_answer_in_code_fence_is_read(monkeypatch):
+    from tests.helpers import CT_ANSWER
+    text = "Kết quả:\n```json\n" + json.dumps(CT_ANSWER, ensure_ascii=False) + "\n```"
+    _fake_client(monkeypatch, _message(text))
+    assert ai.call_claude([]) == CT_ANSWER  # câu trả lời đúng khuôn giữ nguyên
+
+
+def test_answer_is_fitted_to_layout():
+    out = ai.parse_answer(json.dumps({
+        "thong_tin": [{"khoa": "so_bien_ban", "gia_tri": 12, "trang": "2", "khung": [1.6, "x", 3, 4]}],
+        "bang": [{"muc": "11.2", "cot": [{"ten": "Pha A", "loai": "so"}], "dong": [{"o": [{"gia_tri": None}]}]}],
+        "thua": "bỏ",
+    }))
+    f = out["thong_tin"][0]
+    assert f == {"khoa": "so_bien_ban", "gia_tri": "12", "trang": 2, "khung": [2, 3, 4], "chac": True}
+    assert out["thiet_bi"] == [] and "thua" not in out
+    b = out["bang"][0]
+    assert b["cot"][0]["loai"] == "gia_tri" and b["dong"][0]["o"][0]["gia_tri"] == "" and b["dong"][0]["pha"] == ""
+
+
+def test_unreadable_answer_gives_clear_message():
+    with pytest.raises(ai.AIError, match="Đọc lại"):
+        ai.parse_answer("Xin lỗi, tôi không đọc được.")
+    with pytest.raises(ai.AIError, match="Đọc lại"):
+        ai.parse_answer('{"thong_tin": [')

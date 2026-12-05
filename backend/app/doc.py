@@ -92,6 +92,43 @@ def _frac_box(box, size) -> list[float] | None:
     return [round(x0 / w, 4), round(y0 / h, 4), round(x1 / w, 4), round(y1 / h, 4)]
 
 
+def coerce(value, schema: dict = None):
+    """Đưa câu trả lời của AI về đúng khuôn AI_SCHEMA: thiếu thì điền mặc định, sai kiểu thì bỏ."""
+    schema = schema or AI_SCHEMA
+    t = schema.get("type")
+    if t == "object":
+        value = value if isinstance(value, dict) else {}
+        return {k: coerce(value.get(k), s) for k, s in schema["properties"].items()}
+    if t == "array":
+        if not isinstance(value, list):
+            return []
+        items = [coerce(v, schema["items"]) for v in value]
+        if schema["items"].get("type") == "integer":
+            items = [v for v in items if v is not None]
+        return items
+    if t == "integer":
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, (int, float)):
+            return int(round(value))
+        if isinstance(value, str) and re.fullmatch(r"\s*-?\d+(\.\d+)?\s*", value):
+            return int(round(float(value)))
+        return None
+    if t == "boolean":
+        return value if isinstance(value, bool) else True
+    # chuỗi
+    if value is None:
+        text = ""
+    elif isinstance(value, (dict, list)):
+        text = ""
+    else:
+        text = str(value)
+    enum = schema.get("enum")
+    if enum and text not in enum and "nhan" in enum:
+        text = "gia_tri"
+    return text
+
+
 def normalize(raw: dict, image_sizes: dict[int, tuple[int, int]]) -> dict:
     """Biến kết quả AI (khung theo điểm ảnh) thành dữ liệu lưu trữ (khung theo tỉ lệ trang)."""
     raw = copy.deepcopy(raw)
