@@ -142,8 +142,9 @@ def _content(images: list[tuple[bytes, int, int]], first_page: int, total: int) 
 def call_claude(content: list[dict]) -> dict:
     """Gọi Claude một lần, trả về JSON theo AI_SCHEMA. Test thay hàm này bằng câu trả lời lưu sẵn."""
     reload_settings()
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        os.environ.pop("ANTHROPIC_API_KEY", None)  # dòng rỗng trong .env không được che cách đăng nhập khác
+    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"):
+        if not os.getenv(k, "").strip():
+            os.environ.pop(k, None)  # dòng rỗng trong .env thì dùng mặc định, không dùng giá trị rỗng
     model = model_name()
     try:
         client = anthropic.Anthropic(timeout=600, max_retries=2)
