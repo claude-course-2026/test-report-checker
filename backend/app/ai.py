@@ -7,11 +7,22 @@ from pathlib import Path
 
 import anthropic
 import pymupdf
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
 from app import doc as D
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env", encoding="utf-8-sig")
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(ENV_FILE, encoding="utf-8-sig")
+
+
+def reload_settings() -> None:
+    """Đọc lại khóa và tên model trong .env: dán khóa mới vào là dùng được, không cần bật lại ứng dụng."""
+    if not ENV_FILE.is_file():
+        return
+    values = dotenv_values(ENV_FILE, encoding="utf-8-sig")
+    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"):
+        if values.get(k) is not None:
+            os.environ[k] = values[k]
 
 PAGES_PER_REQUEST = 6  # biên bản dài thì gửi theo nhóm trang
 
@@ -130,6 +141,7 @@ def _content(images: list[tuple[bytes, int, int]], first_page: int, total: int) 
 
 def call_claude(content: list[dict]) -> dict:
     """Gọi Claude một lần, trả về JSON theo AI_SCHEMA. Test thay hàm này bằng câu trả lời lưu sẵn."""
+    reload_settings()
     if not os.getenv("ANTHROPIC_API_KEY"):
         os.environ.pop("ANTHROPIC_API_KEY", None)  # dòng rỗng trong .env không được che cách đăng nhập khác
     model = model_name()

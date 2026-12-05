@@ -129,3 +129,15 @@ def test_request_uses_model_from_env_and_schema(monkeypatch):
     assert seen["model"] == "claude-sonnet-5-5"
     assert seen["output_config"]["format"]["schema"] is D.AI_SCHEMA
     assert seen["fallbacks"] == "default"
+
+
+def test_new_key_in_env_file_is_used_without_restart(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("ANTHROPIC_API_KEY=khoa-moi\nANTHROPIC_MODEL=claude-sonnet-5-5\n", encoding="utf-8")
+    monkeypatch.setattr(ai, "ENV_FILE", env)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "khoa-cu")
+    _fake_client(monkeypatch, _message(json.dumps({"ok": 1})))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "khoa-cu")
+    ai.call_claude([])
+    import os
+    assert os.environ["ANTHROPIC_API_KEY"] == "khoa-moi"

@@ -19,3 +19,10 @@ def client():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def no_real_env_file(monkeypatch, tmp_path):
+    """Test không đọc khóa thật trong .env của dự án."""
+    from app import ai
+    monkeypatch.setattr(ai, "ENV_FILE", tmp_path / "khong-co.env")
