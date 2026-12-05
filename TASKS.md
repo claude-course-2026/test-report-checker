@@ -12,7 +12,7 @@
 - [x] Giao diện M1 Biên bản nối API: tải lên, ô số, bộ lọc, Đọc lại, Xóa/Ẩn, Khôi phục (F1, F8, F9, F10)
 - [x] Giao diện M2 Duyệt nối API: xem PDF thật, sửa ô, Xác nhận, Lưu thay đổi, Lịch sử (F3, F6, F7)
 - [x] Giao diện M3: danh sách thiết bị đã xác nhận (chỉ xem; lọc, sửa, chi tiết làm ở GĐ3)
-- [ ] Build, chạy cả ứng dụng, mở được từ máy khác trong mạng (F16)
+- [x] Build, chạy cả ứng dụng, mở được từ máy khác trong mạng (F16)
 
 ## GĐ2. Cảnh báo và chỉ vị trí trên PDF — chưa làm
 
