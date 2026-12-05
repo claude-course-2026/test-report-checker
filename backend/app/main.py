@@ -1,0 +1,208 @@
+import hashlib
+import logging
+import uuid
+from contextlib import asynccontextmanager
+
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app import ai, reports as S
+from app.database import PDF_DIR, ROOT, SessionLocal, get_db
+from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Report
+
+log = logging.getLogger(__name__)
+DIST = (ROOT / "frontend" / "dist").resolve()
+MSG_DB = ("Cơ sở dữ liệu đang gặp sự cố, chưa lưu được. Các chỗ bạn vừa sửa vẫn còn trên màn hình, "
+          "hãy thử lại sau ít phút.")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        with SessionLocal() as db:
+            S.mark_interrupted(db)
+    except SQLAlchemyError:
+        log.exception("Không mở được cơ sở dữ liệu lúc khởi động")
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(SQLAlchemyError)
+def db_error(_: Request, exc: SQLAlchemyError):
+    log.exception("Lỗi cơ sở dữ liệu", exc_info=exc)
+    return JSONResponse({"detail": MSG_DB}, status_code=503)
+
+
+def get_report(db: Session, report_id: int) -> Report:
+    r = db.get(Report, report_id)
+    if r is None:
+        raise HTTPException(404, "Không tìm thấy biên bản. Có thể đã bị xóa.")
+    return r
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
+# ---------- Biên bản ----------
+@app.get("/api/reports")
+def list_reports(db: Session = Depends(get_db)):
+    rows = db.scalars(select(Report).order_by(Report.uploaded_at.desc(), Report.id.desc()))
+    return [S.list_item(r) for r in rows]
+
+
+@app.post("/api/reports")
+async def upload(files: list[UploadFile], background: BackgroundTasks, db: Session = Depends(get_db)):
+    PDF_DIR.mkdir(parents=True, exist_ok=True)
+    created, skipped = [], []
+    for f in files:
+        data = await f.read()
+        name = f.filename or "bien-ban.pdf"
+        if not data.startswith(b"%PDF"):
+            skipped.append({"file": name, "reason": "File không phải PDF, đã bỏ qua"})
+            continue
+        stored = f"{uuid.uuid4().hex}.pdf"
+        (PDF_DIR / stored).write_bytes(data)
+        try:
+            pages = ai.page_count(PDF_DIR / stored)
+        except ai.AIError as e:
+            (PDF_DIR / stored).unlink(missing_ok=True)
+            skipped.append({"file": name, "reason": str(e)})
+            continue
+        r = Report(file_name=name, file_path=stored, sha256=hashlib.sha256(data).hexdigest(), pages=pages,
+                   status=DANG_DOC, uploaded_at=S.now(), serials=[])
+        db.add(r)
+        db.commit()
+        created.append(r.id)
+        background.add_task(S.process_report, r.id)
+    return {"created": created, "skipped": skipped}
+
+
+@app.get("/api/reports/{report_id}")
+def report_detail(report_id: int, db: Session = Depends(get_db)):
+    return S.detail(get_report(db, report_id))
+
+
+@app.get("/api/reports/{report_id}/pdf")
+def report_pdf(report_id: int, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    path = PDF_DIR / r.file_path
+    if not path.is_file():
+        raise HTTPException(404, "Không tìm thấy file PDF của biên bản này trên máy chủ.")
+    return FileResponse(path, media_type="application/pdf")
+
+
+class Change(BaseModel):
+    path: list[str | int]
+    value: str
+
+
+class Changes(BaseModel):
+    changes: list[Change] = []
+
+
+def _apply(db: Session, r: Report, body: Changes):
+    try:
+        S.apply_changes(db, r, [c.model_dump() for c in body.changes])
+    except S.EditError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.patch("/api/reports/{report_id}")
+def edit_report(report_id: int, body: Changes, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    if r.status not in (CHO_DUYET, DA_XAC_NHAN):
+        raise HTTPException(400, "Biên bản này chưa sửa được (đang đọc, đọc lỗi hoặc đã ẩn).")
+    _apply(db, r, body)
+    db.commit()
+    return S.detail(r)
+
+
+@app.post("/api/reports/{report_id}/confirm")
+def confirm_report(report_id: int, body: Changes | None = None, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    if r.status != CHO_DUYET:
+        raise HTTPException(400, "Chỉ xác nhận được biên bản đang chờ duyệt.")
+    if body and body.changes:
+        _apply(db, r, body)
+    S.confirm(db, r)
+    db.commit()
+    return S.detail(r)
+
+
+@app.post("/api/reports/{report_id}/reread")
+def reread_report(report_id: int, background: BackgroundTasks, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    if r.status in (DA_XAC_NHAN, DA_AN, DANG_DOC):
+        raise HTTPException(400, "Chỉ đọc lại được biên bản chưa xác nhận và không đang đọc.")
+    S.start_reread(db, r)
+    db.commit()
+    background.add_task(S.process_report, r.id)
+    return S.detail(r)
+
+
+@app.post("/api/reports/{report_id}/restore")
+def restore_report(report_id: int, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    if r.status != DA_AN:
+        raise HTTPException(400, "Biên bản này không bị ẩn.")
+    r.status = DA_XAC_NHAN
+    db.commit()
+    return S.detail(r)
+
+
+@app.delete("/api/reports/{report_id}")
+def delete_report(report_id: int, db: Session = Depends(get_db)):
+    r = get_report(db, report_id)
+    if r.status == DANG_DOC:
+        raise HTTPException(400, "Biên bản đang được đọc, hãy chờ đọc xong rồi xóa.")
+    if r.status in (DA_XAC_NHAN, DA_AN):  # đã xác nhận thì chỉ ẩn, khôi phục được
+        r.status = DA_AN
+        db.commit()
+        return {"hidden": True}
+    path = PDF_DIR / r.file_path
+    db.delete(r)
+    db.commit()
+    path.unlink(missing_ok=True)
+    return {"deleted": True}
+
+
+# ---------- Thiết bị ----------
+@app.get("/api/devices")
+def list_devices(db: Session = Depends(get_db)):
+    """Thiết bị có ít nhất một biên bản đã xác nhận."""
+    out = []
+    for d in db.scalars(select(Device).order_by(Device.vi_tri, Device.serial, Device.pha)):
+        tests = sorted((l.report for l in d.report_links if l.report.status == DA_XAC_NHAN),
+                       key=lambda r: (r.ngay_tu is not None, r.ngay_tu), reverse=True)
+        if not tests:
+            continue
+        last = tests[0]
+        out.append({
+            "id": d.id, "serial": d.serial, "hang": d.hang, "loai": d.loai, "pha": d.pha, "vi_tri": d.vi_tri,
+            "nam": d.nam, "kieu": d.kieu, "dien_ap": d.dien_ap, "tests": len(tests),
+            "last_date": last.ngay_tu and last.ngay_tu.isoformat(), "last_ket_luan": last.ket_luan,
+            "last_report_id": last.id,
+        })
+    return out
+
+
+
+# Giữ route này ở cuối file: trả file tĩnh, còn lại trả index.html để tải lại trang con không lỗi
+@app.get("/{path:path}", include_in_schema=False)
+def frontend(path: str):
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(404, "Không tìm thấy")
+    file = (DIST / path).resolve()
+    if file.is_file() and file.is_relative_to(DIST):
+        return FileResponse(file)
+    if (DIST / "index.html").is_file():
+        return FileResponse(DIST / "index.html")
+    raise HTTPException(404, "Giao diện chưa được build")
