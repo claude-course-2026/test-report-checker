@@ -20,7 +20,7 @@ def reload_settings() -> None:
     if not ENV_FILE.is_file():
         return
     values = dotenv_values(ENV_FILE, encoding="utf-8-sig")
-    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"):
+    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "ANTHROPIC_BASE_URL"):
         if values.get(k) is not None:
             os.environ[k] = values[k]
 
