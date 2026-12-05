@@ -1,0 +1,2669 @@
+{
+ "thong_tin": [
+  {
+   "khoa": "so_bien_ban",
+   "gia_tri": "03-07/2024/BCKQ-TPPĐN3",
+   "trang": 1,
+   "khung": [
+    500,
+    330,
+    900,
+    356
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "ten_bien_ban",
+   "gia_tri": "Báo cáo kết quả thử nghiệm",
+   "trang": 1,
+   "khung": [
+    420,
+    280,
+    820,
+    306
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "loai_thiet_bi",
+   "gia_tri": "Máy biến dòng điện đo lường",
+   "trang": 1,
+   "khung": [
+    760,
+    400,
+    1160,
+    426
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "don_vi_thu_nghiem",
+   "gia_tri": "Phòng thí nghiệm Điện hóa",
+   "trang": 1,
+   "khung": [
+    520,
+    95,
+    920,
+    121
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "vi_tri",
+   "gia_tri": "TI271",
+   "trang": 1,
+   "khung": [
+    520,
+    430,
+    610,
+    456
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "muc_dich",
+   "gia_tri": "tiểu tu TC C21",
+   "trang": 1,
+   "khung": [
+    900,
+    430,
+    1100,
+    456
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "khach_hang",
+   "gia_tri": "Công ty Thủy điện Đồng Nai",
+   "trang": 1,
+   "khung": [
+    360,
+    1030,
+    760,
+    1056
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "noi_thu_nghiem",
+   "gia_tri": "Trạm 230kV Nhà máy thủy điện Đồng Nai 3",
+   "trang": 1,
+   "khung": [
+    380,
+    1060,
+    780,
+    1086
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "tieu_chuan",
+   "gia_tri": "TCVN 11845-1-2017 (IEC 61869-1: 2007), TCVN 11845-2-2017 (IEC 61869-2: 2012)",
+   "trang": 1,
+   "khung": [
+    330,
+    1095,
+    1430,
+    1121
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "moi_truong",
+   "gia_tri": "30±3 °C, 55±2 %RH",
+   "trang": 1,
+   "khung": [
+    700,
+    1370,
+    1100,
+    1396
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "ngay_thu_tu",
+   "gia_tri": "03/07/2024",
+   "trang": 1,
+   "khung": [
+    620,
+    1405,
+    770,
+    1431
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "ngay_thu_den",
+   "gia_tri": "07/07/2024",
+   "trang": 1,
+   "khung": [
+    800,
+    1405,
+    950,
+    1431
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "ngay_phat_hanh",
+   "gia_tri": "30/07/2024",
+   "trang": 1,
+   "khung": [
+    1080,
+    1475,
+    1280,
+    1501
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "ket_luan",
+   "gia_tri": "Đạt",
+   "trang": 4,
+   "khung": [
+    1030,
+    370,
+    1110,
+    396
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "nguoi_thu_nghiem",
+   "gia_tri": "Trần Văn An, Lê Minh Bảo",
+   "trang": 4,
+   "khung": [
+    1250,
+    1140,
+    1500,
+    1166
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "nguoi_ky",
+   "gia_tri": "Phạm Quốc Cường, Đỗ Thanh Dũng",
+   "trang": 1,
+   "khung": [
+    300,
+    1800,
+    1200,
+    1826
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "hang",
+   "gia_tri": "Trench",
+   "trang": 1,
+   "khung": [
+    1000,
+    620,
+    1150,
+    646
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "kieu",
+   "gia_tri": "Mineral Oil",
+   "trang": 1,
+   "khung": [
+    330,
+    620,
+    530,
+    646
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "dien_ap_dinh_muc",
+   "gia_tri": "245kV",
+   "trang": 1,
+   "khung": [
+    500,
+    650,
+    600,
+    676
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "tan_so",
+   "gia_tri": "50 Hz",
+   "trang": 1,
+   "khung": [
+    380,
+    680,
+    480,
+    706
+   ],
+   "chac": true
+  },
+  {
+   "khoa": "lap_dat",
+   "gia_tri": "Ngoài trời",
+   "trang": 1,
+   "khung": [
+    1100,
+    650,
+    1250,
+    676
+   ],
+   "chac": true
+  }
+ ],
+ "thiet_bi": [
+  {
+   "pha": "A",
+   "so_che_tao": {
+    "gia_tri": "2101036",
+    "trang": 1,
+    "khung": [
+     350,
+     710,
+     460,
+     736
+    ],
+    "chac": true
+   },
+   "nam_san_xuat": {
+    "gia_tri": "2021",
+    "trang": 1,
+    "khung": [
+     1080,
+     680,
+     1140,
+     706
+    ],
+    "chac": true
+   }
+  },
+  {
+   "pha": "B",
+   "so_che_tao": {
+    "gia_tri": "2101037",
+    "trang": 1,
+    "khung": [
+     650,
+     710,
+     760,
+     736
+    ],
+    "chac": true
+   },
+   "nam_san_xuat": {
+    "gia_tri": "2021",
+    "trang": 1,
+    "khung": [
+     1150,
+     680,
+     1210,
+     706
+    ],
+    "chac": true
+   }
+  },
+  {
+   "pha": "C",
+   "so_che_tao": {
+    "gia_tri": "1901825",
+    "trang": 1,
+    "khung": [
+     950,
+     710,
+     1060,
+     736
+    ],
+    "chac": true
+   },
+   "nam_san_xuat": {
+    "gia_tri": "2019",
+    "trang": 1,
+    "khung": [
+     1220,
+     680,
+     1280,
+     706
+    ],
+    "chac": true
+   }
+  }
+ ],
+ "dac_tinh_khac": [],
+ "cuon_day": [
+  {
+   "ten": "1S1-1S2",
+   "ti_so": "600/1",
+   "cong_suat": "30",
+   "cap": [
+    {
+     "pha": "A",
+     "cap": "0.2"
+    },
+    {
+     "pha": "B",
+     "cap": "0.2"
+    },
+    {
+     "pha": "C",
+     "cap": "0.2"
+    }
+   ],
+   "trang": 1,
+   "khung": [
+    180,
+    770,
+    1500,
+    800
+   ]
+  },
+  {
+   "ten": "2S1-2S2",
+   "ti_so": "600/1",
+   "cong_suat": "30",
+   "cap": [
+    {
+     "pha": "A",
+     "cap": "0.2"
+    },
+    {
+     "pha": "B",
+     "cap": "0.2"
+    },
+    {
+     "pha": "C",
+     "cap": "5P20"
+    }
+   ],
+   "trang": 1,
+   "khung": [
+    180,
+    802,
+    1500,
+    832
+   ]
+  },
+  {
+   "ten": "3S1-3S2",
+   "ti_so": "600/1",
+   "cong_suat": "30",
+   "cap": [
+    {
+     "pha": "A",
+     "cap": "5P20"
+    },
+    {
+     "pha": "B",
+     "cap": "5P20"
+    },
+    {
+     "pha": "C",
+     "cap": "5P20"
+    }
+   ],
+   "trang": 1,
+   "khung": [
+    180,
+    834,
+    1500,
+    864
+   ]
+  },
+  {
+   "ten": "4S1-4S2",
+   "ti_so": "600/1",
+   "cong_suat": "30",
+   "cap": [
+    {
+     "pha": "A",
+     "cap": "5P20"
+    },
+    {
+     "pha": "B",
+     "cap": "5P20"
+    },
+    {
+     "pha": "C",
+     "cap": "5P20"
+    }
+   ],
+   "trang": 1,
+   "khung": [
+    180,
+    866,
+    1500,
+    896
+   ]
+  },
+  {
+   "ten": "5S1-5S2",
+   "ti_so": "600/1",
+   "cong_suat": "30",
+   "cap": [
+    {
+     "pha": "A",
+     "cap": "5P20"
+    },
+    {
+     "pha": "B",
+     "cap": "5P20"
+    }
+   ],
+   "trang": 1,
+   "khung": [
+    180,
+    898,
+    1500,
+    928
+   ]
+  }
+ ],
+ "thiet_bi_thu": [
+  {
+   "ma": "TĐĐN/PTN/TB/18",
+   "ten": "CA846 Temperature and humidity meter",
+   "hang": "Chauvin/ France",
+   "hieu_chuan": "5/2024",
+   "trang": 1,
+   "khung": [
+    180,
+    1180,
+    1500,
+    1205
+   ]
+  },
+  {
+   "ma": "TĐĐN/PTN/TB/22",
+   "ten": "Insulation resistance meter C.A 6547",
+   "hang": "Chauvin/ France",
+   "hieu_chuan": "5/2024",
+   "trang": 1,
+   "khung": [
+    180,
+    1208,
+    1500,
+    1233
+   ]
+  },
+  {
+   "ma": "TN-0003-TNĐ",
+   "ten": "Multimeter Fluke 87V",
+   "hang": "Fluke/ Usa",
+   "hieu_chuan": "5/2024",
+   "trang": 1,
+   "khung": [
+    180,
+    1236,
+    1500,
+    1261
+   ]
+  },
+  {
+   "ma": "TĐĐN/TB/08B",
+   "ten": "Equipment multi measuring CPC100",
+   "hang": "Omicron/ Austria",
+   "hieu_chuan": "5/2024",
+   "trang": 1,
+   "khung": [
+    180,
+    1264,
+    1500,
+    1289
+   ]
+  }
+ ],
+ "kiem_tra_ngoai": [
+  {
+   "hang_muc": "Các phần cách điện",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    420,
+    800,
+    445
+   ]
+  },
+  {
+   "hang_muc": "Ký hiệu tên pha",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    450,
+    800,
+    475
+   ]
+  },
+  {
+   "hang_muc": "Thân máy",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    480,
+    800,
+    505
+   ]
+  },
+  {
+   "hang_muc": "Tiếp địa vỏ máy",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    510,
+    800,
+    535
+   ]
+  },
+  {
+   "hang_muc": "Bảng thông số máy",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    540,
+    800,
+    565
+   ]
+  },
+  {
+   "hang_muc": "Chỉ thị mức dầu",
+   "ket_qua": "Tốt",
+   "trang": 2,
+   "khung": [
+    180,
+    570,
+    800,
+    595
+   ]
+  }
+ ],
+ "bang": [
+  {
+   "muc": "11.2",
+   "ten": "Đo điện trở cách điện",
+   "trang": 2,
+   "dieu_kien": "Nhiệt độ môi trường 27 °C",
+   "gioi_han": "Theo tiêu chuẩn QCVN QTĐ-5-BCT phía sơ cấp >500 MΩ ở 30oC, phía thứ cấp >2MΩ",
+   "cot": [
+    {
+     "ten": "Sơ đồ đo",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Điện áp thử",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": "V"
+    },
+    {
+     "ten": "Pha A R60\"",
+     "loai": "gia_tri",
+     "pha": "A",
+     "don_vi": "GΩ"
+    },
+    {
+     "ten": "Pha B R60\"",
+     "loai": "gia_tri",
+     "pha": "B",
+     "don_vi": "GΩ"
+    },
+    {
+     "ten": "Pha C R60\"",
+     "loai": "gia_tri",
+     "pha": "C",
+     "don_vi": "GΩ"
+    }
+   ],
+   "dong": [
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "Pri – Σ + Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        700,
+        360,
+        726
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2500",
+       "trang": 2,
+       "khung": [
+        520,
+        700,
+        700,
+        726
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        800,
+        700,
+        980,
+        726
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1050,
+        700,
+        1230,
+        726
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1300,
+        700,
+        1480,
+        726
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "Sum second – Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        730,
+        360,
+        756
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        730,
+        700,
+        756
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.11",
+       "trang": 2,
+       "khung": [
+        800,
+        730,
+        980,
+        756
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.23",
+       "trang": 2,
+       "khung": [
+        1050,
+        730,
+        1230,
+        756
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.33",
+       "trang": 2,
+       "khung": [
+        1300,
+        730,
+        1480,
+        756
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "1st second – Σ+Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        760,
+        360,
+        786
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        760,
+        700,
+        786
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.12",
+       "trang": 2,
+       "khung": [
+        800,
+        760,
+        980,
+        786
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.24",
+       "trang": 2,
+       "khung": [
+        1050,
+        760,
+        1230,
+        786
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.54",
+       "trang": 2,
+       "khung": [
+        1300,
+        760,
+        1480,
+        786
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "2nd second – Σ+Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        790,
+        360,
+        816
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        790,
+        700,
+        816
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.15",
+       "trang": 2,
+       "khung": [
+        800,
+        790,
+        980,
+        816
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.01",
+       "trang": 2,
+       "khung": [
+        1050,
+        790,
+        1230,
+        816
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.31",
+       "trang": 2,
+       "khung": [
+        1300,
+        790,
+        1480,
+        816
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "3rd second – Σ+Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        820,
+        360,
+        846
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        820,
+        700,
+        846
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.17",
+       "trang": 2,
+       "khung": [
+        800,
+        820,
+        980,
+        846
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.05",
+       "trang": 2,
+       "khung": [
+        1050,
+        820,
+        1230,
+        846
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.16",
+       "trang": 2,
+       "khung": [
+        1300,
+        820,
+        1480,
+        846
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "4th second – Σ+Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        850,
+        360,
+        876
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        850,
+        700,
+        876
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.21",
+       "trang": 2,
+       "khung": [
+        800,
+        850,
+        980,
+        876
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.06",
+       "trang": 2,
+       "khung": [
+        1050,
+        850,
+        1230,
+        876
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2.05",
+       "trang": 2,
+       "khung": [
+        1300,
+        850,
+        1480,
+        876
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "5th second – Σ+Earth",
+       "trang": 2,
+       "khung": [
+        180,
+        880,
+        360,
+        906
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "500",
+       "trang": 2,
+       "khung": [
+        520,
+        880,
+        700,
+        906
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        800,
+        880,
+        980,
+        906
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1050,
+        880,
+        1230,
+        906
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1300,
+        880,
+        1480,
+        906
+       ],
+       "chac": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "muc": "11.3",
+   "ten": "Đo tỷ số biến và cực tính",
+   "trang": 2,
+   "dieu_kien": "",
+   "gioi_han": "Theo IEC 61869-2 sai số tỉ số biến ≤ 1% đối với cuộn 5P20, ≤ 0,5% đối với cuộn 0.5, ≤ 0,2% đối với cuộn 0.2 tại Iđm",
+   "cot": [
+    {
+     "ten": "Phase",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Cuộn dây",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Cực tính",
+     "loai": "gia_tri",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Sai số",
+     "loai": "gia_tri",
+     "pha": "",
+     "don_vi": "%"
+    },
+    {
+     "ten": "Ratio",
+     "loai": "gia_tri",
+     "pha": "",
+     "don_vi": ""
+    }
+   ],
+   "dong": [
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A",
+       "trang": 2,
+       "khung": [
+        180,
+        1100,
+        360,
+        1126
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "1S1-1S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1100,
+        700,
+        1126
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1100,
+        980,
+        1126
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.07",
+       "trang": 2,
+       "khung": [
+        1050,
+        1100,
+        1230,
+        1126
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9993",
+       "trang": 2,
+       "khung": [
+        1300,
+        1100,
+        1480,
+        1126
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A",
+       "trang": 2,
+       "khung": [
+        180,
+        1140,
+        360,
+        1166
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2S1-2S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1140,
+        700,
+        1166
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1140,
+        980,
+        1166
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.08",
+       "trang": 2,
+       "khung": [
+        1050,
+        1140,
+        1230,
+        1166
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9992",
+       "trang": 2,
+       "khung": [
+        1300,
+        1140,
+        1480,
+        1166
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A",
+       "trang": 2,
+       "khung": [
+        180,
+        1180,
+        360,
+        1206
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3S1-3S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1180,
+        700,
+        1206
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1180,
+        980,
+        1206
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.23",
+       "trang": 2,
+       "khung": [
+        1050,
+        1180,
+        1230,
+        1206
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9977",
+       "trang": 2,
+       "khung": [
+        1300,
+        1180,
+        1480,
+        1206
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A",
+       "trang": 2,
+       "khung": [
+        180,
+        1220,
+        360,
+        1246
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4S1-4S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1220,
+        700,
+        1246
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1220,
+        980,
+        1246
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.22",
+       "trang": 2,
+       "khung": [
+        1050,
+        1220,
+        1230,
+        1246
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9978",
+       "trang": 2,
+       "khung": [
+        1300,
+        1220,
+        1480,
+        1246
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A",
+       "trang": 2,
+       "khung": [
+        180,
+        1260,
+        360,
+        1286
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "5S1-5S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1260,
+        700,
+        1286
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1260,
+        980,
+        1286
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.28",
+       "trang": 2,
+       "khung": [
+        1050,
+        1260,
+        1230,
+        1286
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9977",
+       "trang": 2,
+       "khung": [
+        1300,
+        1260,
+        1480,
+        1286
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B",
+       "trang": 2,
+       "khung": [
+        180,
+        1300,
+        360,
+        1326
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "1S1-1S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1300,
+        700,
+        1326
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1300,
+        980,
+        1326
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.03",
+       "trang": 2,
+       "khung": [
+        1050,
+        1300,
+        1230,
+        1326
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9997",
+       "trang": 2,
+       "khung": [
+        1300,
+        1300,
+        1480,
+        1326
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B",
+       "trang": 2,
+       "khung": [
+        180,
+        1340,
+        360,
+        1366
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2S1-2S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1340,
+        700,
+        1366
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1340,
+        980,
+        1366
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.03",
+       "trang": 2,
+       "khung": [
+        1050,
+        1340,
+        1230,
+        1366
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9997",
+       "trang": 2,
+       "khung": [
+        1300,
+        1340,
+        1480,
+        1366
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B",
+       "trang": 2,
+       "khung": [
+        180,
+        1380,
+        360,
+        1406
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3S1-3S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1380,
+        700,
+        1406
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1380,
+        980,
+        1406
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.09",
+       "trang": 2,
+       "khung": [
+        1050,
+        1380,
+        1230,
+        1406
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9991",
+       "trang": 2,
+       "khung": [
+        1300,
+        1380,
+        1480,
+        1406
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B",
+       "trang": 2,
+       "khung": [
+        180,
+        1420,
+        360,
+        1446
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4S1-4S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1420,
+        700,
+        1446
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1420,
+        980,
+        1446
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.08",
+       "trang": 2,
+       "khung": [
+        1050,
+        1420,
+        1230,
+        1446
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9992",
+       "trang": 2,
+       "khung": [
+        1300,
+        1420,
+        1480,
+        1446
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B",
+       "trang": 2,
+       "khung": [
+        180,
+        1460,
+        360,
+        1486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "5S1-5S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1460,
+        700,
+        1486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1460,
+        980,
+        1486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.10",
+       "trang": 2,
+       "khung": [
+        1050,
+        1460,
+        1230,
+        1486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9990",
+       "trang": 2,
+       "khung": [
+        1300,
+        1460,
+        1480,
+        1486
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C",
+       "trang": 2,
+       "khung": [
+        180,
+        1500,
+        360,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "1S1-1S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1500,
+        700,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1500,
+        980,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.06",
+       "trang": 2,
+       "khung": [
+        1050,
+        1500,
+        1230,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/1.0006",
+       "trang": 2,
+       "khung": [
+        1300,
+        1500,
+        1480,
+        1526
+       ],
+       "chac": false
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C",
+       "trang": 2,
+       "khung": [
+        180,
+        1540,
+        360,
+        1566
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "2S1-2S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1540,
+        700,
+        1566
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1540,
+        980,
+        1566
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.12",
+       "trang": 2,
+       "khung": [
+        1050,
+        1540,
+        1230,
+        1566
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9988",
+       "trang": 2,
+       "khung": [
+        1300,
+        1540,
+        1480,
+        1566
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C",
+       "trang": 2,
+       "khung": [
+        180,
+        1580,
+        360,
+        1606
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3S1-3S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1580,
+        700,
+        1606
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1580,
+        980,
+        1606
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.10",
+       "trang": 2,
+       "khung": [
+        1050,
+        1580,
+        1230,
+        1606
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9990",
+       "trang": 2,
+       "khung": [
+        1300,
+        1580,
+        1480,
+        1606
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C",
+       "trang": 2,
+       "khung": [
+        180,
+        1620,
+        360,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4S1-4S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1620,
+        700,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1620,
+        980,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "-0.11",
+       "trang": 2,
+       "khung": [
+        1050,
+        1620,
+        1230,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "600/0.9989",
+       "trang": 2,
+       "khung": [
+        1300,
+        1620,
+        1480,
+        1646
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C",
+       "trang": 2,
+       "khung": [
+        180,
+        1660,
+        360,
+        1686
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "5S1-5S2",
+       "trang": 2,
+       "khung": [
+        520,
+        1660,
+        700,
+        1686
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "OK",
+       "trang": 2,
+       "khung": [
+        800,
+        1660,
+        980,
+        1686
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1050,
+        1660,
+        1230,
+        1686
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 2,
+       "khung": [
+        1300,
+        1660,
+        1480,
+        1686
+       ],
+       "chac": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "muc": "11.4",
+   "ten": "Đo điện trở 1 chiều cuộn dây",
+   "trang": 3,
+   "dieu_kien": "Nhiệt độ môi trường 27 °C",
+   "gioi_han": "Theo TĐĐN /QTTN/03: 2024 sự chênh lệch giữa kết quả đo và các thông số của nhà chế tạo phải nhỏ hơn 2%.",
+   "cot": [
+    {
+     "ten": "Cuộn dây",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Phase A",
+     "loai": "gia_tri",
+     "pha": "A",
+     "don_vi": "Ω"
+    },
+    {
+     "ten": "Phase B",
+     "loai": "gia_tri",
+     "pha": "B",
+     "don_vi": "Ω"
+    },
+    {
+     "ten": "Phase C",
+     "loai": "gia_tri",
+     "pha": "C",
+     "don_vi": "Ω"
+    }
+   ],
+   "dong": [
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "1st second",
+       "trang": 3,
+       "khung": [
+        180,
+        400,
+        330,
+        426
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3.1898",
+       "trang": 3,
+       "khung": [
+        600,
+        400,
+        750,
+        426
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3.1889",
+       "trang": 3,
+       "khung": [
+        950,
+        400,
+        1100,
+        426
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3.1684",
+       "trang": 3,
+       "khung": [
+        1300,
+        400,
+        1450,
+        426
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "2nd second",
+       "trang": 3,
+       "khung": [
+        180,
+        430,
+        330,
+        456
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3.2369",
+       "trang": 3,
+       "khung": [
+        600,
+        430,
+        750,
+        456
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "3.2040",
+       "trang": 3,
+       "khung": [
+        950,
+        430,
+        1100,
+        456
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.1989",
+       "trang": 3,
+       "khung": [
+        1300,
+        430,
+        1450,
+        456
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "3rd second",
+       "trang": 3,
+       "khung": [
+        180,
+        460,
+        330,
+        486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2848",
+       "trang": 3,
+       "khung": [
+        600,
+        460,
+        750,
+        486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2349",
+       "trang": 3,
+       "khung": [
+        950,
+        460,
+        1100,
+        486
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.1916",
+       "trang": 3,
+       "khung": [
+        1300,
+        460,
+        1450,
+        486
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "4th second",
+       "trang": 3,
+       "khung": [
+        180,
+        490,
+        330,
+        516
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.3077",
+       "trang": 3,
+       "khung": [
+        600,
+        490,
+        750,
+        516
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2374",
+       "trang": 3,
+       "khung": [
+        950,
+        490,
+        1100,
+        516
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2164",
+       "trang": 3,
+       "khung": [
+        1300,
+        490,
+        1450,
+        516
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "",
+     "o": [
+      {
+       "gia_tri": "5th second",
+       "trang": 3,
+       "khung": [
+        180,
+        520,
+        330,
+        546
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2690",
+       "trang": 3,
+       "khung": [
+        600,
+        520,
+        750,
+        546
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "4.2414",
+       "trang": 3,
+       "khung": [
+        950,
+        520,
+        1100,
+        546
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "/",
+       "trang": 3,
+       "khung": [
+        1300,
+        520,
+        1450,
+        546
+       ],
+       "chac": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "muc": "11.6",
+   "ten": "Đo tổn hao điện môi cuộn dây",
+   "trang": 3,
+   "dieu_kien": "Nhiệt độ môi trường 27 °C",
+   "gioi_han": "Giá trị cho phép theo nhà chế tạo:",
+   "cot": [
+    {
+     "ten": "Phase",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Sơ đồ TN",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": ""
+    },
+    {
+     "ten": "Điện áp thử",
+     "loai": "nhan",
+     "pha": "",
+     "don_vi": "kV"
+    },
+    {
+     "ten": "Tag",
+     "loai": "gia_tri",
+     "pha": "",
+     "don_vi": "%"
+    },
+    {
+     "ten": "C",
+     "loai": "gia_tri",
+     "pha": "",
+     "don_vi": "pF"
+    }
+   ],
+   "dong": [
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A-G",
+       "trang": 3,
+       "khung": [
+        180,
+        1500,
+        360,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "GST A+B",
+       "trang": 3,
+       "khung": [
+        520,
+        1500,
+        700,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1500,
+        980,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.1525",
+       "trang": 3,
+       "khung": [
+        1050,
+        1500,
+        1230,
+        1526
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "891.860",
+       "trang": 3,
+       "khung": [
+        1300,
+        1500,
+        1480,
+        1526
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "A",
+     "o": [
+      {
+       "gia_tri": "A-CT Terminal",
+       "trang": 3,
+       "khung": [
+        180,
+        1530,
+        360,
+        1556
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "UST A",
+       "trang": 3,
+       "khung": [
+        520,
+        1530,
+        700,
+        1556
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1530,
+        980,
+        1556
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.1903",
+       "trang": 3,
+       "khung": [
+        1050,
+        1530,
+        1230,
+        1556
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "229.096",
+       "trang": 3,
+       "khung": [
+        1300,
+        1530,
+        1480,
+        1556
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B-G",
+       "trang": 3,
+       "khung": [
+        180,
+        1560,
+        360,
+        1586
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "GST A+B",
+       "trang": 3,
+       "khung": [
+        520,
+        1560,
+        700,
+        1586
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1560,
+        980,
+        1586
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.2826",
+       "trang": 3,
+       "khung": [
+        1050,
+        1560,
+        1230,
+        1586
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "913.3711",
+       "trang": 3,
+       "khung": [
+        1300,
+        1560,
+        1480,
+        1586
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "B",
+     "o": [
+      {
+       "gia_tri": "B-CT Terminal",
+       "trang": 3,
+       "khung": [
+        180,
+        1590,
+        360,
+        1616
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "UST A",
+       "trang": 3,
+       "khung": [
+        520,
+        1590,
+        700,
+        1616
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1590,
+        980,
+        1616
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.1947",
+       "trang": 3,
+       "khung": [
+        1050,
+        1590,
+        1230,
+        1616
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "230.137",
+       "trang": 3,
+       "khung": [
+        1300,
+        1590,
+        1480,
+        1616
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C-G",
+       "trang": 3,
+       "khung": [
+        180,
+        1620,
+        360,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "GST A+B",
+       "trang": 3,
+       "khung": [
+        520,
+        1620,
+        700,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1620,
+        980,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.1950",
+       "trang": 3,
+       "khung": [
+        1050,
+        1620,
+        1230,
+        1646
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "898.108",
+       "trang": 3,
+       "khung": [
+        1300,
+        1620,
+        1480,
+        1646
+       ],
+       "chac": true
+      }
+     ]
+    },
+    {
+     "pha": "C",
+     "o": [
+      {
+       "gia_tri": "C-CT Terminal",
+       "trang": 3,
+       "khung": [
+        180,
+        1650,
+        360,
+        1676
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "UST A",
+       "trang": 3,
+       "khung": [
+        520,
+        1650,
+        700,
+        1676
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "12",
+       "trang": 3,
+       "khung": [
+        800,
+        1650,
+        980,
+        1676
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "0.1901",
+       "trang": 3,
+       "khung": [
+        1050,
+        1650,
+        1230,
+        1676
+       ],
+       "chac": true
+      },
+      {
+       "gia_tri": "229.587",
+       "trang": 3,
+       "khung": [
+        1300,
+        1650,
+        1480,
+        1676
+       ],
+       "chac": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

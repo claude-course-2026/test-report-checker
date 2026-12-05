@@ -7,8 +7,11 @@ from pathlib import Path
 
 import anthropic
 import pymupdf
+from dotenv import load_dotenv
 
 from app import doc as D
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", encoding="utf-8-sig")
 
 PAGES_PER_REQUEST = 6  # biên bản dài thì gửi theo nhóm trang
 
@@ -164,6 +167,10 @@ def call_claude(content: list[dict]) -> dict:
         raise AIError(MSG_NO_NETWORK) from e
     except anthropic.AnthropicError as e:  # chưa có khóa
         raise AIError(MSG_NO_KEY) from e
+    except TypeError as e:  # thư viện báo thiếu khóa bằng TypeError
+        if "authentication" in str(e).lower():
+            raise AIError(MSG_NO_KEY) from e
+        raise
 
     if msg.stop_reason == "refusal":
         raise AIError("Dịch vụ AI từ chối đọc biên bản này. Hãy kiểm tra lại file hoặc nhập tay.")
