@@ -18,6 +18,11 @@ from app.main import app
 def client():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    from app.database import SessionLocal
+    from app.limits import all_limits
+    with SessionLocal() as db:  # như lúc ứng dụng khởi động: có sẵn bảng giới hạn
+        all_limits(db)
+        db.commit()
     return TestClient(app)
 
 

@@ -11,8 +11,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import ai, reports as S
+from app.limits import OPS, NUMERIC, all_limits, as_dict
 from app.database import PDF_DIR, ROOT, SessionLocal, get_db
-from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Report
+from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Limit, Report
 
 log = logging.getLogger(__name__)
 DIST = (ROOT / "frontend" / "dist").resolve()
@@ -25,6 +26,8 @@ async def lifespan(_: FastAPI):
     try:
         with SessionLocal() as db:
             S.mark_interrupted(db)
+            all_limits(db)  # lần đầu: tạo bảng giới hạn làm sẵn
+            db.commit()
     except SQLAlchemyError:
         log.exception("Không mở được cơ sở dữ liệu lúc khởi động")
     yield
@@ -87,7 +90,7 @@ async def upload(files: list[UploadFile], background: BackgroundTasks, db: Sessi
 
 @app.get("/api/reports/{report_id}")
 def report_detail(report_id: int, db: Session = Depends(get_db)):
-    return S.detail(get_report(db, report_id))
+    return S.detail(get_report(db, report_id), all_limits(db))
 
 
 @app.get("/api/reports/{report_id}/pdf")
@@ -122,7 +125,7 @@ def edit_report(report_id: int, body: Changes, db: Session = Depends(get_db)):
         raise HTTPException(400, "Biên bản này chưa sửa được (đang đọc, đọc lỗi hoặc đã ẩn).")
     _apply(db, r, body)
     db.commit()
-    return S.detail(r)
+    return S.detail(r, all_limits(db))
 
 
 @app.post("/api/reports/{report_id}/confirm")
@@ -134,7 +137,7 @@ def confirm_report(report_id: int, body: Changes | None = None, db: Session = De
         _apply(db, r, body)
     S.confirm(db, r)
     db.commit()
-    return S.detail(r)
+    return S.detail(r, all_limits(db))
 
 
 @app.post("/api/reports/{report_id}/reread")
@@ -145,7 +148,7 @@ def reread_report(report_id: int, background: BackgroundTasks, db: Session = Dep
     S.start_reread(db, r)
     db.commit()
     background.add_task(S.process_report, r.id)
-    return S.detail(r)
+    return S.detail(r, all_limits(db))
 
 
 @app.post("/api/reports/{report_id}/restore")
@@ -154,8 +157,9 @@ def restore_report(report_id: int, db: Session = Depends(get_db)):
     if r.status != DA_AN:
         raise HTTPException(400, "Biên bản này không bị ẩn.")
     r.status = DA_XAC_NHAN
+    S.refresh_pending(db)
     db.commit()
-    return S.detail(r)
+    return S.detail(r, all_limits(db))
 
 
 @app.delete("/api/reports/{report_id}")
@@ -165,13 +169,109 @@ def delete_report(report_id: int, db: Session = Depends(get_db)):
         raise HTTPException(400, "Biên bản đang được đọc, hãy chờ đọc xong rồi xóa.")
     if r.status in (DA_XAC_NHAN, DA_AN):  # đã xác nhận thì chỉ ẩn, khôi phục được
         r.status = DA_AN
+        S.refresh_pending(db)
         db.commit()
         return {"hidden": True}
     path = PDF_DIR / r.file_path
     db.delete(r)
+    db.flush()
+    S.refresh_pending(db)
     db.commit()
     path.unlink(missing_ok=True)
     return {"deleted": True}
+
+
+class Accept(BaseModel):
+    paths: list[list[str | int]]
+
+
+@app.post("/api/reports/{report_id}/accept")
+def accept_values(report_id: int, body: Accept, db: Session = Depends(get_db)):
+    """Nút "Đúng rồi" trên cảnh báo AI đọc không chắc."""
+    r = get_report(db, report_id)
+    if r.status not in (CHO_DUYET, DA_XAC_NHAN):
+        raise HTTPException(400, "Biên bản này chưa sửa được (đang đọc, đọc lỗi hoặc đã ẩn).")
+    try:
+        S.accept(db, r, body.paths)
+    except S.EditError as e:
+        raise HTTPException(400, str(e)) from e
+    db.commit()
+    return S.detail(r, all_limits(db))
+
+
+# ---------- Giới hạn kiểm tra ----------
+class LimitIn(BaseModel):
+    loai: str = ""
+    phep_thu: str
+    dai_luong: str = ""
+    ap_dung: str = ""
+    phep_so: str
+    gia_tri: str = ""
+    don_vi: str = ""
+    nguon: str = ""
+    bat: bool = True
+
+
+class LimitPatch(BaseModel):
+    loai: str | None = None
+    phep_thu: str | None = None
+    dai_luong: str | None = None
+    ap_dung: str | None = None
+    phep_so: str | None = None
+    gia_tri: str | None = None
+    don_vi: str | None = None
+    nguon: str | None = None
+    bat: bool | None = None
+
+
+def _check_limit(x: Limit) -> None:
+    x.phep_thu, x.gia_tri = x.phep_thu.strip(), x.gia_tri.strip().replace(",", ".") if x.phep_so in NUMERIC | {
+        "chenh_le", "thang_le"} else x.gia_tri.strip()
+    if not x.phep_thu:
+        raise HTTPException(400, "Hãy ghi tên phép thử (ví dụ \"Tổn hao điện môi\").")
+    if x.phep_so not in OPS:
+        raise HTTPException(400, "Hãy chọn cách so.")
+    if x.phep_so in NUMERIC | {"chenh_le", "thang_le"}:
+        try:
+            float(x.gia_tri)
+        except ValueError:
+            raise HTTPException(400, "Giá trị giới hạn phải là một con số, ví dụ 0,5.") from None
+    if x.phep_so == "bang_chu" and not x.gia_tri:
+        raise HTTPException(400, "Hãy ghi chữ cần có, ví dụ \"OK, Đúng\".")
+
+
+@app.get("/api/limits")
+def list_limits(db: Session = Depends(get_db)):
+    rows = all_limits(db)
+    db.commit()
+    return {"limits": rows, "ops": OPS}
+
+
+@app.post("/api/limits")
+def add_limit(body: LimitIn, db: Session = Depends(get_db)):
+    existing = all_limits(db)
+    x = Limit(**body.model_dump(), tam=False, thu_tu=max((r["thu_tu"] for r in existing), default=0) + 1)
+    _check_limit(x)
+    db.add(x)
+    S.refresh_pending(db)
+    db.commit()
+    return as_dict(x)
+
+
+@app.patch("/api/limits/{limit_id}")
+def edit_limit(limit_id: int, body: LimitPatch, db: Session = Depends(get_db)):
+    x = db.get(Limit, limit_id)
+    if x is None:
+        raise HTTPException(404, "Không tìm thấy dòng giới hạn này.")
+    changes = body.model_dump(exclude_none=True)
+    for k, v in changes.items():
+        setattr(x, k, v)
+    if set(changes) - {"bat"}:
+        x.tam = False  # người dùng đã xem và sửa mức đề xuất
+    _check_limit(x)
+    S.refresh_pending(db)
+    db.commit()
+    return as_dict(x)
 
 
 # ---------- Thiết bị ----------

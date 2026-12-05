@@ -41,6 +41,8 @@ class Report(Base):
     ngay_tu: Mapped[date | None] = mapped_column(Date)
     ngay_den: Mapped[date | None] = mapped_column(Date)
     ket_luan: Mapped[str | None] = mapped_column(String(50))
+    # Cảnh báo theo quy tắc R1–R5: tính lại mỗi lần sửa; lúc xác nhận thì lưu cùng biên bản
+    warnings: Mapped[list] = mapped_column(JSON, default=list)
 
     history: Mapped[list["EditHistory"]] = relationship(
         back_populates="report", cascade="all, delete-orphan", order_by="EditHistory.id.desc()")
@@ -109,3 +111,22 @@ class EditHistory(Base):
     after_confirm: Mapped[bool] = mapped_column(Boolean, default=False)
 
     report: Mapped[Report] = relationship(back_populates="history")
+
+
+class Limit(Base):
+    """Một dòng trong bảng Giới hạn kiểm tra (sửa được, tắt được, không xóa)."""
+
+    __tablename__ = "limits"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loai: Mapped[str] = mapped_column(String(255), default="")  # loại thiết bị; trống = mọi loại
+    phep_thu: Mapped[str] = mapped_column(String(255))  # so với tên bảng kết quả trong biên bản
+    dai_luong: Mapped[str] = mapped_column(String(255), default="")  # so với tên cột; trống = theo đơn vị
+    ap_dung: Mapped[str] = mapped_column(String(255), default="")  # ví dụ "Cấp 0.2", "Cuộn sơ cấp"
+    phep_so: Mapped[str] = mapped_column(String(20))  # gt, ge, lt, le, abs_le, bang_chu, chenh_le, thang_le, bat_buoc
+    gia_tri: Mapped[str] = mapped_column(String(255), default="")
+    don_vi: Mapped[str] = mapped_column(String(50), default="")
+    nguon: Mapped[str] = mapped_column(String(255), default="")
+    bat: Mapped[bool] = mapped_column(Boolean, default=True)
+    tam: Mapped[bool] = mapped_column(Boolean, default=False)  # mức đề xuất, cần kỹ sư xác nhận
+    thu_tu: Mapped[int] = mapped_column(Integer, default=0)

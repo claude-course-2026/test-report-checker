@@ -2,14 +2,15 @@
 import copy
 import logging
 import threading
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import ai, doc as D
+from app import ai, doc as D, rules
 from app.database import PDF_DIR, SessionLocal
-from app.models import (CHO_DUYET, DA_XAC_NHAN, DANG_DOC, DOC_LOI, Device, EditHistory, Measurement, Report,
+from app.limits import all_limits
+from app.models import (CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, DOC_LOI, Device, EditHistory, Measurement, Report,
                         ReportDevice)
 
 log = logging.getLogger(__name__)
@@ -43,6 +44,8 @@ def process_report(report_id: int) -> None:
             report.doc, report.ai_doc, report.pages = data, copy.deepcopy(data), pages
             report.status, report.error = CHO_DUYET, None
             apply_summary(report)
+            refresh_warnings(db, report)
+            refresh_pending(db, exclude=report.id)  # biên bản cũ cũng thấy cảnh báo trùng
         db.commit()
 
 
@@ -60,6 +63,7 @@ def start_reread(db: Session, report: Report) -> None:
                            old="Các chỗ sửa tay trước đó", new="Kết quả AI đọc mới", after_confirm=False))
     report.status, report.error = DANG_DOC, None
     report.doc = report.ai_doc = None
+    report.warnings = []
 
 
 # ---------- Sửa ô ----------
@@ -92,6 +96,74 @@ def apply_changes(db: Session, report: Report, changes: list[dict]) -> None:
     apply_summary(report)
     if after:
         sync_official(db, report)
+    refresh_warnings(db, report)
+    if any(ch["path"] and ch["path"][0] in ("fields", "thiet_bi") for ch in changes):
+        refresh_pending(db, exclude=report.id)
+
+
+def accept(db: Session, report: Report, paths: list[list]) -> None:
+    """Nút "Đúng rồi": người dùng xem rồi, giá trị AI đọc là đúng."""
+    if report.doc is None:
+        raise EditError("Biên bản chưa có dữ liệu.")
+    data = copy.deepcopy(report.doc)
+    for path in paths:
+        try:
+            node = D.get_path(data, path)
+        except (KeyError, IndexError, TypeError) as e:
+            raise EditError("Ô cần đánh dấu không tồn tại. Hãy tải lại trang.") from e
+        if isinstance(node, dict) and "chac" in node:
+            node["chac"] = True
+    report.doc = data
+    refresh_warnings(db, report)
+
+
+# ---------- Cảnh báo ----------
+def _previous(db: Session, report: Report, hang: str, serial: str) -> dict | None:
+    """Lần thử gần nhất trước biên bản này (đã xác nhận) của cùng thiết bị."""
+    q = select(Device).where(Device.serial == serial)
+    if hang:
+        q = q.where(Device.hang == hang)
+    best = None
+    for dev in db.scalars(q):
+        for link in dev.report_links:
+            r = link.report
+            if r.id == report.id or r.status != DA_XAC_NHAN or not r.doc:
+                continue
+            if report.ngay_tu and (not r.ngay_tu or r.ngay_tu >= report.ngay_tu):
+                continue
+            key = (r.ngay_tu or date.min, r.confirmed_at or datetime.min)
+            if best is None or key > best[0]:
+                best = (key, r)
+    if best is None:
+        return None
+    r = best[1]
+    return {"id": r.id, "so": r.so, "ngay_tu": r.ngay_tu, "doc": r.doc}
+
+
+def context(db: Session, report: Report) -> rules.Context:
+    others = [{"id": o.id, "so": o.so, "serials": o.serials or [], "ngay_tu": o.ngay_tu, "uploaded_at": o.uploaded_at,
+               "file_name": o.file_name}
+              for o in db.scalars(select(Report).where(Report.id != report.id,
+                                                       Report.status.notin_([DA_AN, DANG_DOC])))]
+    cache: dict = {}
+
+    def previous(hang: str, serial: str):
+        if (hang, serial) not in cache:
+            cache[(hang, serial)] = _previous(db, report, hang, serial)
+        return cache[(hang, serial)]
+    return rules.Context(limits=all_limits(db), others=others, previous=previous)
+
+
+def refresh_warnings(db: Session, report: Report) -> None:
+    db.flush()
+    report.warnings = rules.check(report.doc, context(db, report)) if report.doc else []
+
+
+def refresh_pending(db: Session, exclude: int | None = None) -> None:
+    """Tính lại cảnh báo của các biên bản chờ duyệt (khi đổi giới hạn, có biên bản mới, xóa...)."""
+    for r in db.scalars(select(Report).where(Report.status == CHO_DUYET)):
+        if r.id != exclude:
+            refresh_warnings(db, r)
 
 
 # ---------- Lưu chính thức ----------
@@ -121,8 +193,11 @@ def sync_official(db: Session, report: Report) -> None:
 
 
 def confirm(db: Session, report: Report) -> None:
+    """Lưu chính thức; cảnh báo còn lại lưu cùng biên bản."""
     report.status, report.confirmed_at = DA_XAC_NHAN, now()
     sync_official(db, report)
+    refresh_warnings(db, report)
+    refresh_pending(db)  # lần thử này thành "lần thử trước" của các biên bản khác
 
 
 # ---------- Dữ liệu trả cho giao diện ----------
@@ -133,13 +208,13 @@ def list_item(r: Report) -> dict:
         "ngay_den": r.ngay_den and r.ngay_den.isoformat(), "ket_luan": r.ket_luan, "status": r.status,
         "error": r.error, "pages": r.pages, "uploaded_at": r.uploaded_at.isoformat(),
         "confirmed_at": r.confirmed_at and r.confirmed_at.isoformat(),
-        "warnings": [],  # cảnh báo làm ở giai đoạn 2
+        "warnings": r.warnings or [],
     }
 
 
-def detail(r: Report) -> dict:
+def detail(r: Report, limits: list[dict] | None = None) -> dict:
     return {
-        **list_item(r), "doc": r.doc,
+        **list_item(r), "doc": r.doc, "table_notes": rules.table_notes(r.doc, limits or []),
         "field_labels": D.FIELD_LABELS, "info_fields": D.INFO_FIELDS, "device_fields": D.DEVICE_FIELDS,
         "history": [{"at": h.at.isoformat(), "item": h.item, "old": h.old, "new": h.new,
                      "after_confirm": h.after_confirm} for h in r.history],
