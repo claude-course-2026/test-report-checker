@@ -1,32 +1,41 @@
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
-import { FileSpreadsheet, FileUp, RotateCcw, Upload } from "lucide-react"
+import { FileUp, RotateCcw, Upload } from "lucide-react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { removeReport, setState, updateReport, useStore } from "./common"
-import type { Report } from "./mock"
+import { Spinner } from "@/components/ui/spinner"
+import { api, errorText, type ReportItem } from "./api"
+import { loadReports } from "./common"
 
-/** Nút chính "Tải biên bản lên": mở hộp thoại chọn nhiều file */
+const isPdf = (f: File) => /\.pdf$/i.test(f.name)
+
+/** Nút chính "Tải biên bản lên": mở hộp thoại chọn hoặc kéo thả nhiều file */
 export function UploadButton() {
-  const { reports } = useStore()
   const [open, setOpen] = useState(false)
-  const [files, setFiles] = useState<{ name: string; pdf: boolean }[]>([])
-  const pdfs = files.filter((f) => f.pdf)
-  const pick = (list: FileList | null) => setFiles(Array.from(list ?? []).map((f) => ({ name: f.name, pdf: /\.pdf$/i.test(f.name) })))
-  const submit = () => {
-    const added: Report[] = pdfs.map((f, i) => ({
-      id: `new${Date.now()}${i}`, so: "", file: f.name, loai: "", viTri: "", serials: [], hang: "", ngayTu: "", ngayDen: "",
-      ngayPhatHanh: "", ketLuan: "", status: "dang_doc", warnings: [], uploaded: "Vừa xong", pages: 0,
-    }))
-    setState({ reports: [...added, ...reports] })
-    const skipped = files.length - pdfs.length
-    toast.success(`Đã tải lên ${pdfs.length} biên bản, AI đang đọc.`, { description: skipped ? `${skipped} file không phải PDF, đã bỏ qua.` : "Minh họa: bản mẫu chưa đọc file thật." })
-    setFiles([]); setOpen(false)
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const pdfs = files.filter(isPdf)
+  const pick = (list: FileList | null) => setFiles(Array.from(list ?? []))
+
+  const submit = async () => {
+    setBusy(true)
+    try {
+      const res = await api.upload(files)
+      const n = res.created.length
+      if (n) toast.success(`Đã tải lên ${n} biên bản, AI đang đọc.`, { description: "Thường mất khoảng 1 phút mỗi biên bản. Bạn có thể làm việc khác trong lúc chờ." })
+      res.skipped.forEach((s) => toast.warning(`${s.file}: ${s.reason}`))
+      setFiles([]); setOpen(false)
+      loadReports()
+    } catch (e) {
+      toast.error("Chưa tải lên được", { description: errorText(e) })
+    } finally {
+      setBusy(false)
+    }
   }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { if (!busy) setOpen(v) }}>
       <DialogTrigger asChild><Button><Upload /> Tải biên bản lên</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -45,35 +54,39 @@ export function UploadButton() {
         </label>
         {files.length > 0 && (
           <ul className="flex max-h-40 flex-col gap-1 overflow-auto text-sm">
-            {files.map((f) => (
-              <li key={f.name} className="flex items-center justify-between gap-2">
+            {files.map((f, i) => (
+              <li key={i} className="flex items-center justify-between gap-2">
                 <span className="truncate">{f.name}</span>
-                {!f.pdf && <Badge className="bg-red-100 text-red-800">Không phải PDF, sẽ bỏ qua</Badge>}
+                {!isPdf(f) && <Badge className="bg-red-100 text-red-800">Không phải PDF, sẽ bỏ qua</Badge>}
               </li>
             ))}
           </ul>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button>
-          <Button disabled={pdfs.length === 0} onClick={submit}><Upload /> Tải lên và đọc {pdfs.length > 0 && `(${pdfs.length})`}</Button>
+          <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>Hủy</Button>
+          <Button disabled={files.length === 0 || busy} onClick={submit}>
+            {busy ? <Spinner /> : <Upload />} {busy ? "Đang tải lên…" : `Tải lên và đọc${pdfs.length > 0 ? ` (${pdfs.length})` : ""}`}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
 
-export function ExportButton({ count }: { count: number }) {
-  return (
-    <Button variant="outline" onClick={() => toast.success(`Đã xuất ${count} biên bản ra Excel`, { description: "Minh họa. File gồm 3 trang tính: Biên bản, Kết quả đo, Cảnh báo." })}>
-      <FileSpreadsheet /> Xuất Excel
-    </Button>
-  )
-}
-
 /** Xóa hẳn (chưa xác nhận) hoặc ẩn (đã xác nhận), luôn hỏi lại */
-export function DeleteDialog({ report, open, onOpenChange, onDone }: { report: Report; open: boolean; onOpenChange: (v: boolean) => void; onDone?: () => void }) {
+export function DeleteDialog({ report, open, onOpenChange, onDone }: { report: ReportItem; open: boolean; onOpenChange: (v: boolean) => void; onDone?: () => void }) {
   const hide = report.status === "da_xac_nhan"
-  const name = report.so || report.file
+  const name = report.so || report.file_name
+  const run = async () => {
+    try {
+      await api.remove(report.id)
+      toast.success(hide ? "Đã ẩn biên bản" : "Đã xóa biên bản")
+      await loadReports()
+      onDone?.()
+    } catch (e) {
+      toast.error(hide ? "Chưa ẩn được biên bản" : "Chưa xóa được biên bản", { description: errorText(e) })
+    }
+  }
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -87,14 +100,7 @@ export function DeleteDialog({ report, open, onOpenChange, onDone }: { report: R
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Thôi</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={() => {
-              if (hide) updateReport(report.id, { status: "da_an" }); else removeReport(report.id)
-              toast.success(hide ? "Đã ẩn biên bản" : "Đã xóa biên bản")
-              onDone?.()
-            }}
-          >{hide ? "Ẩn" : "Xóa hẳn"}</AlertDialogAction>
+          <AlertDialogAction variant="destructive" onClick={run}>{hide ? "Ẩn" : "Xóa hẳn"}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -102,31 +108,41 @@ export function DeleteDialog({ report, open, onOpenChange, onDone }: { report: R
 }
 
 /** Đọc lại: hỏi trước vì mất các chỗ sửa tay */
-export function RereadDialog({ report, open, onOpenChange }: { report: Report; open: boolean; onOpenChange: (v: boolean) => void }) {
+export function RereadDialog({ report, open, onOpenChange, onDone }: { report: ReportItem; open: boolean; onOpenChange: (v: boolean) => void; onDone?: () => void }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Đọc lại biên bản từ đầu?</AlertDialogTitle>
-          <AlertDialogDescription>AI sẽ đọc lại file {report.file}. Các chỗ bạn đã sửa tay sẽ mất; lịch sử vẫn giữ.</AlertDialogDescription>
+          <AlertDialogDescription>AI sẽ đọc lại file {report.file_name}. Các chỗ bạn đã sửa tay sẽ mất; lịch sử vẫn giữ.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Thôi</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { reread(report) }}><RotateCcw /> Đọc lại</AlertDialogAction>
+          <AlertDialogAction onClick={() => reread(report).then(onDone)}><RotateCcw /> Đọc lại</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   )
 }
 
-export function reread(report: Report) {
-  updateReport(report.id, { status: "dang_doc", error: undefined })
-  toast("Đang đọc lại", { description: "Minh họa: AI đang đọc biên bản." })
+export async function reread(report: ReportItem) {
+  try {
+    await api.reread(report.id)
+    toast("AI đang đọc lại biên bản", { description: "Thường mất khoảng 1 phút." })
+    await loadReports()
+  } catch (e) {
+    toast.error("Chưa đọc lại được", { description: errorText(e) })
+  }
 }
 
-export function restore(report: Report) {
-  updateReport(report.id, { status: "da_xac_nhan" })
-  toast.success("Đã khôi phục biên bản")
+export async function restore(report: ReportItem) {
+  try {
+    await api.restore(report.id)
+    toast.success("Đã khôi phục biên bản")
+    await loadReports()
+  } catch (e) {
+    toast.error("Chưa khôi phục được", { description: errorText(e) })
+  }
 }
 
 export function PageTitle({ title, sub, children }: { title: string; sub?: ReactNode; children?: ReactNode }) {

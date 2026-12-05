@@ -189,6 +189,18 @@ def label_for(doc: dict, path: list) -> str:
             return f"Bảng {b['muc']} · {path[2]}"
         if path[0] == "dac_tinh_khac":
             return f"Thiết bị · {doc['dac_tinh_khac'][path[1]]['ten']}"
+        if path[0] == "cuon_day":
+            c = doc["cuon_day"][path[1]]
+            if path[2] == "cap":
+                return f"Cuộn dây {c['ten']} · Cấp pha {c['cap'][path[3]]['pha']}"
+            name = {"ten": "Tên", "ti_so": "Tỉ số", "cong_suat": "Công suất"}.get(path[2], path[2])
+            return f"Cuộn dây {c['ten']} · {name}"
+        if path[0] == "thiet_bi_thu":
+            e = doc["thiet_bi_thu"][path[1]]
+            name = {"ma": "Mã", "ten": "Tên", "hang": "Hãng", "hieu_chuan": "Hiệu chuẩn"}.get(path[2], path[2])
+            return f"Thiết bị dùng để thử {e['ma'] or path[1] + 1} · {name}"
+        if path[0] == "kiem_tra_ngoai":
+            return f"Kiểm tra bên ngoài · {doc['kiem_tra_ngoai'][path[1]]['hang_muc']}"
     except (KeyError, IndexError, TypeError):
         pass
     return " · ".join(str(p) for p in path)

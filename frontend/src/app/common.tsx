@@ -1,23 +1,47 @@
-import { useSyncExternalStore } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 import { Badge } from "@/components/ui/badge"
-import { initialLimits, initialReports, STATUS_LABEL, type Level, type Limit, type Report, type Status, type Warning } from "./mock"
+import { go } from "@/shell/types"
+import { api, errorText, STATUS_LABEL, type ReportItem, type Status } from "./api"
 
-// ---------- Trạng thái dùng chung giữa các màn hình (giao diện mẫu) ----------
-type Preset = { serial?: string; stat?: StatTab }
-type State = { reports: Report[]; selectedId: string; deviceId: string; preset: Preset | null; limits: Limit[] }
-let state: State = { reports: initialReports, selectedId: "r1", deviceId: "d1", preset: null, limits: initialLimits }
+// ---------- Danh sách biên bản dùng chung giữa các màn hình ----------
+type State = { reports: ReportItem[]; loaded: boolean; error: string }
+let state: State = { reports: [], loaded: false, error: "" }
 const listeners = new Set<() => void>()
 export const setState = (p: Partial<State>) => { state = { ...state, ...p }; listeners.forEach((l) => l()) }
 export const useStore = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
-export const updateReport = (id: string, p: Partial<Report>) =>
-  setState({ reports: state.reports.map((r) => (r.id === id ? { ...r, ...p } : r)) })
-export const removeReport = (id: string) => setState({ reports: state.reports.filter((r) => r.id !== id) })
+
+/** Tải lại danh sách biên bản từ máy chủ */
+export async function loadReports() {
+  try {
+    setState({ reports: await api.reports(), loaded: true, error: "" })
+  } catch (e) {
+    setState({ loaded: true, error: errorText(e) })
+  }
+}
+
+/** Tự cập nhật danh sách mỗi vài giây khi còn biên bản đang đọc */
+export function useReportsPolling() {
+  const { reports } = useStore()
+  const reading = reports.some((r) => r.status === "dang_doc")
+  useEffect(() => { loadReports() }, [])
+  useEffect(() => {
+    if (!reading) return
+    const t = setInterval(loadReports, 3000)
+    return () => clearInterval(t)
+  }, [reading])
+}
+
+// Biên bản đang mở ở màn hình Duyệt; giữ qua lần tải lại trang
+export const selectedId = () => Number(sessionStorage.getItem("reportId")) || 0
+export const openReport = (id: number) => { sessionStorage.setItem("reportId", String(id)); go("review") }
 
 // ---------- Định dạng ----------
-/** "2.11" -> "2,11"; giữ nguyên "/" và chữ */
-export const vn = (s: string) => (/^-?\d+(\.\d+)?$/.test(s) ? s.replace("-", "−").replace(".", ",") : s)
-export const vnDate = (iso: string) => (iso ? iso.split("-").reverse().join("/") : "")
-export const testDates = (r: Report) => (r.ngayTu ? (r.ngayTu === r.ngayDen ? vnDate(r.ngayTu) : `${vnDate(r.ngayTu)} – ${vnDate(r.ngayDen)}`) : "")
+/** "2.11" -> "2,11", "-0.03" -> "−0,03"; giữ nguyên chữ */
+export const vn = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? s.trim().replace("-", "−").replace(".", ",") : s)
+export const vnDate = (iso: string | null) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "")
+export const vnDateTime = (iso: string | null) => (iso ? `${vnDate(iso)} ${iso.slice(11, 16)}` : "")
+export const testDates = (r: ReportItem) =>
+  r.ngay_tu ? (!r.ngay_den || r.ngay_tu === r.ngay_den ? vnDate(r.ngay_tu) : `${vnDate(r.ngay_tu)} – ${vnDate(r.ngay_den)}`) : ""
 
 // ---------- Nhãn ----------
 const tone = { ok: "bg-green-100 text-green-800", warn: "bg-amber-100 text-amber-900", err: "bg-red-100 text-red-800" }
@@ -25,18 +49,9 @@ export function StatusBadge({ s }: { s: Status }) {
   const cls = s === "da_xac_nhan" ? tone.ok : s === "doc_loi" ? tone.err : s === "cho_duyet" ? tone.warn : ""
   return <Badge variant={cls ? "default" : "secondary"} className={cls}>{STATUS_LABEL[s]}</Badge>
 }
-export function LevelBadge({ l, n }: { l: Level; n?: number }) {
-  return <Badge className={l === "loi" ? tone.err : tone.warn}>{n !== undefined ? `${n} ` : ""}{l === "loi" ? "Lỗi" : "Cần xem"}</Badge>
-}
-export function ConclusionBadge({ k }: { k: string }) {
+export function ConclusionBadge({ k }: { k: string | null }) {
   if (!k) return null
   return <Badge className={k === "Đạt" ? tone.ok : tone.err}>{k}</Badge>
-}
-export function WarningCounts({ w }: { w: Warning[] }) {
-  const loi = w.filter((x) => x.level === "loi").length
-  const xem = w.length - loi
-  if (!w.length) return null
-  return <span className="inline-flex flex-wrap gap-1">{loi > 0 && <LevelBadge l="loi" n={loi} />}{xem > 0 && <LevelBadge l="can_xem" n={xem} />}</span>
 }
 
 // ---------- Lọc danh sách biên bản ----------
@@ -48,23 +63,19 @@ export const STAT_TABS: { id: StatTab; label: string }[] = [
 export type Filters = { stat: StatTab; q: string; loai: string; status: "" | Status; from: string; to: string }
 export const emptyFilters: Filters = { stat: "all", q: "", loai: "", status: "", from: "", to: "" }
 
-export function applyFilters(list: Report[], f: Filters, ignoreStat = false) {
+export function applyFilters(list: ReportItem[], f: Filters) {
   return list.filter((r) => {
     if (f.status === "da_an") { if (r.status !== "da_an") return false } else if (r.status === "da_an") return false
     if (f.status && f.status !== "da_an" && r.status !== f.status) return false
-    if (!ignoreStat) {
-      if (f.stat === "cho_duyet" && r.status !== "cho_duyet") return false
-      if (f.stat === "co_canh_bao" && r.warnings.length === 0) return false
-      if (f.stat === "doc_loi" && r.status !== "doc_loi") return false
-    }
+    if (f.stat === "cho_duyet" && r.status !== "cho_duyet") return false
+    if (f.stat === "co_canh_bao" && r.warnings.length === 0) return false
+    if (f.stat === "doc_loi" && r.status !== "doc_loi") return false
     if (f.loai && r.loai !== f.loai) return false
-    if (f.from && (!r.ngayTu || r.ngayTu < f.from)) return false
-    if (f.to && (!r.ngayTu || r.ngayTu > f.to)) return false
+    if (f.from && (!r.ngay_tu || r.ngay_tu < f.from)) return false
+    if (f.to && (!r.ngay_tu || r.ngay_tu > f.to)) return false
     const q = f.q.trim().toLowerCase()
-    if (q && !(r.so.toLowerCase().includes(q) || r.file.toLowerCase().includes(q) || r.serials.some((s) => s.toLowerCase().includes(q)))) return false
+    if (q && !((r.so ?? "").toLowerCase().includes(q) || r.file_name.toLowerCase().includes(q) || r.serials.some((s) => s.toLowerCase().includes(q)))) return false
     return true
   })
 }
-export function statCount(list: Report[], f: Filters, id: StatTab) {
-  return applyFilters(list, { ...f, stat: id }).length
-}
+export const statCount = (list: ReportItem[], f: Filters, id: StatTab) => applyFilters(list, { ...f, stat: id }).length

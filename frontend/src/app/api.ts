@@ -1,0 +1,85 @@
+// Gọi máy chủ (/api) và kiểu dữ liệu trả về. Lỗi luôn đổi thành câu tiếng Việt dễ hiểu.
+
+export type Status = "dang_doc" | "doc_loi" | "cho_duyet" | "da_xac_nhan" | "da_an"
+
+export const STATUS_LABEL: Record<Status, string> = {
+  dang_doc: "Đang đọc",
+  doc_loi: "Đọc lỗi",
+  cho_duyet: "Chờ duyệt",
+  da_xac_nhan: "Đã xác nhận",
+  da_an: "Đã ẩn",
+}
+
+/** Một giá trị AI đọc được: chữ nguyên văn, trang, khung vị trí (tỉ lệ 0..1 của trang), AI có chắc không */
+export type Value = { gia_tri: string; trang: number | null; khung: number[] | null; chac: boolean }
+export type Column = { ten: string; loai: "nhan" | "gia_tri"; pha: string; don_vi: string }
+export type ResultTable = {
+  muc: string; ten: string; trang: number | null; dieu_kien: string; gioi_han: string
+  cot: Column[]; dong: { pha: string; o: Value[] }[]
+}
+export type Doc = {
+  fields: Record<string, Value>
+  thiet_bi: { pha: string; so_che_tao: Value; nam_san_xuat: Value }[]
+  dac_tinh_khac: { ten: string; gia_tri: Value }[]
+  cuon_day: { ten: string; ti_so: string; cong_suat: string; cap: { pha: string; cap: string }[]; trang: number | null; khung: number[] | null }[]
+  thiet_bi_thu: { ma: string; ten: string; hang: string; hieu_chuan: string; trang: number | null; khung: number[] | null }[]
+  kiem_tra_ngoai: { hang_muc: string; ket_qua: string; trang: number | null; khung: number[] | null }[]
+  bang: ResultTable[]
+}
+
+export type ReportItem = {
+  id: number; file_name: string; so: string | null; loai: string | null; vi_tri: string | null; hang: string | null
+  serials: string[]; ngay_tu: string | null; ngay_den: string | null; ket_luan: string | null; status: Status
+  error: string | null; pages: number | null; uploaded_at: string; confirmed_at: string | null; warnings: unknown[]
+}
+export type HistoryEntry = { at: string; item: string; old: string; new: string; after_confirm: boolean }
+export type ReportDetail = ReportItem & {
+  doc: Doc | null; field_labels: Record<string, string>; info_fields: string[]; device_fields: string[]; history: HistoryEntry[]
+}
+export type Device = {
+  id: number; serial: string; hang: string | null; loai: string | null; pha: string | null; vi_tri: string | null
+  nam: string | null; kieu: string | null; dien_ap: string | null; tests: number
+  last_date: string | null; last_ket_luan: string | null; last_report_id: number
+}
+export type Path = (string | number)[]
+export type Change = { path: Path; value: string }
+
+const NO_SERVER = "Không kết nối được máy chủ ứng dụng. Kiểm tra máy chạy ứng dụng còn bật và cùng mạng, rồi thử lại."
+const SERVER_ERROR = "Máy chủ ứng dụng gặp lỗi. Các chỗ bạn vừa sửa vẫn còn trên màn hình, hãy thử lại sau ít phút."
+
+async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method,
+      ...(body instanceof FormData ? { body } : body !== undefined ? { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } } : {}),
+    })
+  } catch {
+    throw new Error(NO_SERVER)
+  }
+  if (!res.ok) {
+    let detail = ""
+    try { const j = await res.json(); if (typeof j.detail === "string") detail = j.detail } catch { /* không phải JSON */ }
+    throw new Error(detail || SERVER_ERROR)
+  }
+  return res.json()
+}
+
+export const api = {
+  reports: () => call<ReportItem[]>("GET", "/api/reports"),
+  report: (id: number) => call<ReportDetail>("GET", `/api/reports/${id}`),
+  pdfUrl: (id: number) => `/api/reports/${id}/pdf`,
+  upload: (files: File[]) => {
+    const fd = new FormData()
+    files.forEach((f) => fd.append("files", f))
+    return call<{ created: number[]; skipped: { file: string; reason: string }[] }>("POST", "/api/reports", fd)
+  },
+  edit: (id: number, changes: Change[]) => call<ReportDetail>("PATCH", `/api/reports/${id}`, { changes }),
+  confirm: (id: number, changes: Change[]) => call<ReportDetail>("POST", `/api/reports/${id}/confirm`, { changes }),
+  reread: (id: number) => call<ReportItem>("POST", `/api/reports/${id}/reread`),
+  restore: (id: number) => call<ReportItem>("POST", `/api/reports/${id}/restore`),
+  remove: (id: number) => call<{ deleted?: boolean; hidden?: boolean }>("DELETE", `/api/reports/${id}`),
+  devices: () => call<Device[]>("GET", "/api/devices"),
+}
+
+export const errorText = (e: unknown) => (e instanceof Error ? e.message : SERVER_ERROR)

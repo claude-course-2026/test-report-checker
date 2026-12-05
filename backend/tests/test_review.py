@@ -168,3 +168,21 @@ def test_interrupted_reading_becomes_error(client, fake_ai):
         db.commit()
         mark_interrupted(db)
     assert "gián đoạn" in client.get(f"/api/reports/{d['id']}").json()["error"]
+
+
+def test_other_parts_can_be_edited_with_readable_names(client, fake_ai):
+    d = _new(client)
+    rid = d["id"]
+    _edit(client, rid, ["cuon_day", 0, "ti_so"], "600/5")
+    _edit(client, rid, ["cuon_day", 0, "cap", 2, "cap"], "0.5")
+    _edit(client, rid, ["thiet_bi_thu", 0, "hieu_chuan"], "6/2024")
+    _edit(client, rid, ["kiem_tra_ngoai", 1, "ket_qua"], "Không tốt")
+    d = client.get(f"/api/reports/{rid}").json()
+    assert d["doc"]["cuon_day"][0]["ti_so"] == "600/5"
+    assert [h["item"] for h in d["history"]] == [
+        "Kiểm tra bên ngoài · Ký hiệu tên pha",
+        "Thiết bị dùng để thử TĐĐN/PTN/TB/18 · Hiệu chuẩn",
+        "Cuộn dây 1S1-1S2 · Cấp pha C",
+        "Cuộn dây 1S1-1S2 · Tỉ số",
+    ]
+    assert d["history"][0]["old"] == "AI đọc: Tốt"
