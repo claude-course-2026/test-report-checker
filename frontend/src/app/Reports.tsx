@@ -15,7 +15,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { STATUS_LABEL, type ReportItem, type Status } from "./api"
 import { DeleteDialog, PageTitle, RereadDialog, UploadButton, reread, restore } from "./actions"
-import { applyFilters, ConclusionBadge, emptyFilters, loadReports, openReport, STAT_TABS, statCount, StatusBadge, testDates, useReportsPolling, useStore, vnDateTime, type Filters } from "./common"
+import { applyFilters, ConclusionBadge, emptyFilters, loadReports, openReport, STAT_TABS, statCount, StatusBadge, testDates, useReportsPolling, useStore, vnDateTime, WarningCounts, type Filters } from "./common"
 
 export function Reports() {
   useReportsPolling()
@@ -142,10 +142,11 @@ function ReportTable({ rows, any }: { rows: ReportItem[]; any: boolean }) {
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[27%]">Biên bản</TableHead>
-            <TableHead className="w-[27%]">Thiết bị</TableHead>
-            <TableHead className="w-[15%]">Ngày thử</TableHead>
+            <TableHead className="w-[25%]">Biên bản</TableHead>
+            <TableHead className="w-[22%]">Thiết bị</TableHead>
+            <TableHead className="w-[14%]">Ngày thử</TableHead>
             <TableHead className="w-[10%]">Kết luận</TableHead>
+            <TableHead className="w-[11%]">Cảnh báo</TableHead>
             <TableHead className="w-[12%]">Trạng thái</TableHead>
             <TableHead className="w-32" />
           </TableRow>
@@ -157,6 +158,7 @@ function ReportTable({ rows, any }: { rows: ReportItem[]; any: boolean }) {
               <TableCell><DeviceCell r={r} /></TableCell>
               <TableCell className="text-sm whitespace-normal">{testDates(r)}</TableCell>
               <TableCell><ConclusionBadge k={r.ket_luan} /></TableCell>
+              <TableCell><WarningCounts w={r.warnings} /></TableCell>
               <TableCell><StatusBadge s={r.status} /></TableCell>
               <TableCell><RowActions r={r} /></TableCell>
             </TableRow>

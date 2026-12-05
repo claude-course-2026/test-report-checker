@@ -27,14 +27,34 @@ export type Doc = {
   bang: ResultTable[]
 }
 
+export type Level = "loi" | "can_xem"
+export type Rule = "vuot_gioi_han" | "thieu_thong_tin" | "mau_thuan" | "trung_lap" | "doc_khong_chac"
+export const RULE_LABEL: Record<Rule, string> = {
+  vuot_gioi_han: "Vượt giới hạn",
+  thieu_thong_tin: "Thiếu thông tin",
+  mau_thuan: "Mâu thuẫn",
+  trung_lap: "Có thể trùng",
+  doc_khong_chac: "AI đọc không chắc",
+}
+/** Cảnh báo: trang, khung (tỉ lệ 0..1 của trang), các ô liên quan, biên bản liên quan (trùng, lần thử trước) */
+export type Warning = {
+  id: string; rule: Rule; level: Level; text: string; page: number | null; box: number[] | null
+  path: Path | null; paths: Path[]; link_report: number | null
+}
+export type Limit = {
+  id: number; loai: string; phep_thu: string; dai_luong: string; ap_dung: string; phep_so: string
+  gia_tri: string; don_vi: string; nguon: string; bat: boolean; tam: boolean; thu_tu: number
+}
+export type LimitInput = Omit<Limit, "id" | "tam" | "thu_tu">
+
 export type ReportItem = {
   id: number; file_name: string; so: string | null; loai: string | null; vi_tri: string | null; hang: string | null
   serials: string[]; ngay_tu: string | null; ngay_den: string | null; ket_luan: string | null; status: Status
-  error: string | null; pages: number | null; uploaded_at: string; confirmed_at: string | null; warnings: unknown[]
+  error: string | null; pages: number | null; uploaded_at: string; confirmed_at: string | null; warnings: Warning[]
 }
 export type HistoryEntry = { at: string; item: string; old: string; new: string; after_confirm: boolean }
 export type ReportDetail = ReportItem & {
-  doc: Doc | null; field_labels: Record<string, string>; info_fields: string[]; device_fields: string[]; history: HistoryEntry[]
+  doc: Doc | null; table_notes: Record<string, string>; field_labels: Record<string, string>; info_fields: string[]; device_fields: string[]; history: HistoryEntry[]
 }
 export type Device = {
   id: number; serial: string; hang: string | null; loai: string | null; pha: string | null; vi_tri: string | null
@@ -79,7 +99,11 @@ export const api = {
   reread: (id: number) => call<ReportItem>("POST", `/api/reports/${id}/reread`),
   restore: (id: number) => call<ReportItem>("POST", `/api/reports/${id}/restore`),
   remove: (id: number) => call<{ deleted?: boolean; hidden?: boolean }>("DELETE", `/api/reports/${id}`),
+  accept: (id: number, paths: Path[]) => call<ReportDetail>("POST", `/api/reports/${id}/accept`, { paths }),
   devices: () => call<Device[]>("GET", "/api/devices"),
+  limits: () => call<{ limits: Limit[]; ops: Record<string, string> }>("GET", "/api/limits"),
+  addLimit: (x: LimitInput) => call<Limit>("POST", "/api/limits", x),
+  editLimit: (id: number, x: Partial<LimitInput>) => call<Limit>("PATCH", `/api/limits/${id}`, x),
 }
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : SERVER_ERROR)

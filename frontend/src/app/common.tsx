@@ -1,11 +1,11 @@
 import { useEffect, useSyncExternalStore } from "react"
 import { Badge } from "@/components/ui/badge"
 import { go } from "@/shell/types"
-import { api, errorText, STATUS_LABEL, type ReportItem, type Status } from "./api"
+import { api, errorText, STATUS_LABEL, type Level, type ReportItem, type Status, type Warning } from "./api"
 
 // ---------- Danh sách biên bản dùng chung giữa các màn hình ----------
-type State = { reports: ReportItem[]; loaded: boolean; error: string }
-let state: State = { reports: [], loaded: false, error: "" }
+type State = { reports: ReportItem[]; loaded: boolean; error: string; reportId: number }
+let state: State = { reports: [], loaded: false, error: "", reportId: Number(sessionStorage.getItem("reportId")) || 0 }
 const listeners = new Set<() => void>()
 export const setState = (p: Partial<State>) => { state = { ...state, ...p }; listeners.forEach((l) => l()) }
 export const useStore = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
@@ -32,8 +32,7 @@ export function useReportsPolling() {
 }
 
 // Biên bản đang mở ở màn hình Duyệt; giữ qua lần tải lại trang
-export const selectedId = () => Number(sessionStorage.getItem("reportId")) || 0
-export const openReport = (id: number) => { sessionStorage.setItem("reportId", String(id)); go("review") }
+export const openReport = (id: number) => { sessionStorage.setItem("reportId", String(id)); setState({ reportId: id }); go("review") }
 
 // ---------- Định dạng ----------
 /** "2.11" -> "2,11", "-0.03" -> "−0,03"; giữ nguyên chữ */
@@ -48,6 +47,15 @@ const tone = { ok: "bg-green-100 text-green-800", warn: "bg-amber-100 text-amber
 export function StatusBadge({ s }: { s: Status }) {
   const cls = s === "da_xac_nhan" ? tone.ok : s === "doc_loi" ? tone.err : s === "cho_duyet" ? tone.warn : ""
   return <Badge variant={cls ? "default" : "secondary"} className={cls}>{STATUS_LABEL[s]}</Badge>
+}
+export function LevelBadge({ l, n }: { l: Level; n?: number }) {
+  return <Badge className={l === "loi" ? tone.err : tone.warn}>{n !== undefined ? `${n} ` : ""}{l === "loi" ? "Lỗi" : "Cần xem"}</Badge>
+}
+export function WarningCounts({ w }: { w: Warning[] }) {
+  const loi = w.filter((x) => x.level === "loi").length
+  const xem = w.length - loi
+  if (!w.length) return null
+  return <span className="inline-flex flex-wrap gap-1">{loi > 0 && <LevelBadge l="loi" n={loi} />}{xem > 0 && <LevelBadge l="can_xem" n={xem} />}</span>
 }
 export function ConclusionBadge({ k }: { k: string | null }) {
   if (!k) return null

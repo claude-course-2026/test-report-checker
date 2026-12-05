@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
+/** Khung AI trả về là gần đúng nên nới rộng một chút khi tô (tỉ lệ trang) */
+const PAD = 0.004
 
 /** Bản scan PDF: lật trang, phóng to, tô khung (tỉ lệ 0..1 của trang) quanh chỗ đang xem */
 export function PdfView({ url, page, setPage, box, className = "" }: {
@@ -91,7 +93,7 @@ export function PdfView({ url, page, setPage, box, className = "" }: {
                 <div
                   ref={mark}
                   className="pointer-events-none absolute rounded-sm bg-yellow-300/30 outline-2 outline-offset-2 outline-amber-500"
-                  style={{ left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${(box[2] - box[0]) * 100}%`, height: `${(box[3] - box[1]) * 100}%` }}
+                  style={{ left: `${(box[0] - PAD) * 100}%`, top: `${(box[1] - PAD) * 100}%`, width: `${(box[2] - box[0] + 2 * PAD) * 100}%`, height: `${(box[3] - box[1] + 2 * PAD) * 100}%` }}
                 />
               )}
             </div>

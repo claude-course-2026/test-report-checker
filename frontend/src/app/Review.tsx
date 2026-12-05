@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { ArrowLeft, Check, CircleAlert, History, RotateCcw, Save, Trash2 } from "lucide-react"
+import { ArrowLeft, Check, CircleAlert, Copy, History, RotateCcw, Save, Trash2 } from "lucide-react"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,9 +14,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { go } from "@/shell/types"
-import { api, errorText, type Change, type Doc, type HistoryEntry, type Path, type ReportDetail } from "./api"
+import { api, errorText, RULE_LABEL, type Change, type Doc, type HistoryEntry, type Level, type Path, type ReportDetail, type Warning } from "./api"
 import { DeleteDialog, RereadDialog, reread, restore } from "./actions"
-import { ConclusionBadge, loadReports, selectedId, StatusBadge, vn, vnDate, vnDateTime } from "./common"
+import { ConclusionBadge, LevelBadge, loadReports, openReport, StatusBadge, useStore, vn, vnDate, vnDateTime } from "./common"
 import { PdfView } from "./PdfView"
 
 /** Thu menu trái để PDF và dữ liệu có đủ chỗ */
@@ -53,11 +53,21 @@ function locate(doc: Doc, path: Path): { trang: number; khung: number[] | null }
   return found
 }
 
-type Ctx = { val: (p: Path) => string; edit: (p: Path, v: string) => void; focus: (p: Path) => void; isPending: (p: Path) => boolean; readOnly: boolean; active: string }
+type Ctx = {
+  val: (p: Path) => string; edit: (p: Path, v: string) => void; focus: (p: Path) => void; isPending: (p: Path) => boolean
+  readOnly: boolean; active: string
+  /** Mức cảnh báo nặng nhất của một ô (hoặc của các ô bắt đầu bằng đường dẫn này) */
+  level: (p: Path, prefix?: boolean) => Level | null
+  notes: Record<string, string>
+}
 const EditCtx = createContext<Ctx>(null as unknown as Ctx)
 
 export function Review() {
-  const id = selectedId()
+  const { reportId } = useStore()
+  return <ReviewReport key={reportId} id={reportId} />
+}
+
+function ReviewReport({ id }: { id: number }) {
   const [d, setD] = useState<ReportDetail | null>(null)
   const [loadError, setLoadError] = useState("")
   const [pending, setPendingState] = useState<Record<string, Change>>({})
@@ -66,7 +76,7 @@ export function Review() {
   const [saving, setSaving] = useState(false)
   const [page, setPage] = useState(1)
   const [mark, setMark] = useState<{ page: number; box: number[] | null; key: string } | null>(null)
-  const [tab, setTab] = useState("info")
+  const [tab, setTab] = useState("")
   const [del, setDel] = useState(false)
   const [re, setRe] = useState(false)
 
@@ -129,7 +139,28 @@ export function Review() {
   ) : <Skeleton className="h-[60vh] w-full" />
 
   const doc = d.doc
+  const levels = new Map<string, Level>()
+  for (const w of d.warnings) for (const p of w.paths) {
+    const k = keyOf(p)
+    if (levels.get(k) !== "loi") levels.set(k, w.level)
+  }
+  const pick = (w: Warning) => {
+    if (!w.page) return
+    setPage(w.page)
+    setMark({ page: w.page, box: w.box, key: w.path ? keyOf(w.path) : w.id })
+  }
+  const acceptWarning = async (w: Warning) => {
+    try { setD(await api.accept(d.id, w.paths)); loadReports() } catch (e) { toast.error("Chưa lưu được", { description: errorText(e) }) }
+  }
   const ctx: Ctx = {
+    notes: d.table_notes ?? {},
+    level: (p, prefix) => {
+      if (!prefix) return levels.get(keyOf(p)) ?? null
+      const head = keyOf(p).slice(0, -1) + ","
+      let out: Level | null = null
+      for (const [k, l] of levels) if (k.startsWith(head)) { if (l === "loi") return l; out = l }
+      return out
+    },
     val: (p) => pending[keyOf(p)]?.value ?? (doc ? valueAt(doc, p) : ""),
     isPending: (p) => keyOf(p) in pending,
     readOnly: d.status !== "cho_duyet" && d.status !== "da_xac_nhan",
@@ -213,19 +244,28 @@ export function Review() {
     </>
   )
 
+  const dup = d.warnings.find((w) => w.rule === "trung_lap" && w.link_report)
+  const dupAlert = dup && (
+    <Alert><Copy /><AlertTitle>Có thể đã nhập rồi</AlertTitle>
+      <AlertDescription>{dup.text} Bạn vẫn xác nhận được nếu đây là biên bản khác.</AlertDescription>
+      <AlertAction><Button size="sm" variant="outline" onClick={() => openReport(dup.link_report!)}>Mở biên bản cũ</Button></AlertAction></Alert>
+  )
   const S = {
+    warn: <WarningsList warnings={d.warnings} pick={pick} active={mark?.key} accept={ctx.readOnly ? undefined : acceptWarning} />,
     info: <InfoSection d={d} />,
     dev: <DeviceSection d={d} doc={doc} />,
     res: <ResultsSection doc={doc} />,
     hist: <HistoryList history={d.history} />,
   }
-  const titles = { info: "Thông tin chung", dev: "Thiết bị", res: "Kết quả đo", hist: `Lịch sử (${d.history.length})` }
+  const titles = { warn: `Cảnh báo (${d.warnings.length})`, info: "Thông tin chung", dev: "Thiết bị", res: "Kết quả đo", hist: `Lịch sử (${d.history.length})` }
   const keys = Object.keys(S) as (keyof typeof S)[]
 
   return (
     <EditCtx.Provider value={ctx}>
       <CollapseSidebar />
       {header}
+      {dupAlert}
+      {confirmed && unsaved > 0 && <p className="text-muted-foreground -mt-3 text-xs">Cảnh báo được tính lại sau khi bấm Lưu thay đổi.</p>}
       {d.status === "da_an" && <Alert><CircleAlert /><AlertTitle>Biên bản đang ẩn</AlertTitle><AlertDescription>Bấm Khôi phục để đưa trở lại danh sách và sửa được.</AlertDescription></Alert>}
       <ResizablePanelGroup orientation="horizontal" className="h-[calc(100svh-10rem)] min-h-[560px] rounded-lg border">
         <ResizablePanel defaultSize="45" minSize="30">
@@ -233,7 +273,7 @@ export function Review() {
         </ResizablePanel>
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize="55" minSize="35">
-          <Tabs value={tab} onValueChange={setTab} className="bg-card flex h-full flex-col">
+          <Tabs value={tab || (d.warnings.length ? "warn" : "info")} onValueChange={setTab} className="bg-card flex h-full flex-col">
             <div className="border-b px-3 pt-2"><TabsList variant="line">{keys.map((k) => <TabsTrigger key={k} value={k}>{titles[k]}</TabsTrigger>)}</TabsList></div>
             {keys.map((k) => <TabsContent key={k} value={k} className="@container min-h-0 flex-1 overflow-auto p-4">{S[k]}</TabsContent>)}
           </Tabs>
@@ -250,6 +290,8 @@ function Cell({ path, className = "" }: { path: Path; className?: string }) {
   const [v, setV] = useState(shown)
   useEffect(() => setV(shown), [shown])
   const active = c.active === keyOf(path)
+  const lvl = c.level(path)
+  const tone = c.isPending(path) ? "border-amber-500 bg-amber-50" : lvl === "loi" ? "border-red-400 bg-red-50" : lvl === "can_xem" ? "border-amber-400 bg-amber-50/60" : ""
   return (
     <Input
       value={v}
@@ -259,7 +301,7 @@ function Cell({ path, className = "" }: { path: Path; className?: string }) {
       onFocus={() => c.focus(path)}
       onBlur={() => { if (!c.readOnly) c.edit(path, v) }}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur() }}
-      className={`h-7 px-1.5 text-sm tabular-nums ${c.isPending(path) ? "border-amber-500 bg-amber-50" : ""} ${active ? "ring-primary ring-1" : ""} ${className}`}
+      className={`h-7 px-1.5 text-sm tabular-nums ${tone} ${active ? "ring-primary ring-1" : ""} ${className}`}
     />
   )
 }
@@ -273,6 +315,45 @@ function Block({ title, sub, children }: { title: string; sub?: string; children
   )
 }
 
+function FieldLevel({ path }: { path: Path }) {
+  const l = useContext(EditCtx).level(path)
+  return l ? <LevelBadge l={l} /> : null
+}
+
+// ---------- Cảnh báo ----------
+function WarningsList({ warnings, pick, active, accept }: {
+  warnings: Warning[]; pick: (w: Warning) => void; active?: string; accept?: (w: Warning) => void
+}) {
+  if (!warnings.length) return <p className="text-muted-foreground text-sm">Không có cảnh báo.</p>
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {warnings.map((w) => {
+        const on = active && (active === w.id || (w.path && active === keyOf(w.path)))
+        return (
+          <li key={w.id}>
+            <div role="button" tabIndex={0} onClick={() => pick(w)} onKeyDown={(e) => { if (e.key === "Enter") pick(w) }}
+              className={`hover:bg-muted flex cursor-pointer items-start gap-2 rounded-md border p-2 text-sm ${on ? "border-primary bg-muted" : ""}`}>
+              <LevelBadge l={w.level} />
+              <div className="min-w-0 flex-1">
+                <div><span className="font-medium">{RULE_LABEL[w.rule]}.</span> {w.text}</div>
+                <div className="text-muted-foreground text-xs">{w.page ? `Trang ${w.page} · bấm để xem trên PDF` : "Không có vị trí trên PDF"}</div>
+              </div>
+              <div className="flex shrink-0 flex-col gap-1">
+                {w.rule === "doc_khong_chac" && accept && (
+                  <Button size="xs" variant="outline" onClick={(e) => { e.stopPropagation(); accept(w) }}>Đúng rồi</Button>
+                )}
+                {w.link_report && w.rule !== "trung_lap" && (
+                  <Button size="xs" variant="ghost" onClick={(e) => { e.stopPropagation(); openReport(w.link_report!) }}>Mở lần thử trước</Button>
+                )}
+              </div>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 // ---------- Các khối dữ liệu ----------
 function InfoSection({ d }: { d: ReportDetail }) {
   const wide = new Set(["ten_bien_ban", "don_vi_thu_nghiem", "tieu_chuan", "noi_thu_nghiem", "khach_hang", "muc_dich"])
@@ -280,7 +361,7 @@ function InfoSection({ d }: { d: ReportDetail }) {
     <div className="grid grid-flow-row-dense gap-3 @xl:grid-cols-2">
       {d.info_fields.map((k) => (
         <Field key={k} className={wide.has(k) ? "@xl:col-span-2" : ""}>
-          <FieldLabel>{d.field_labels[k] ?? k}</FieldLabel>
+          <FieldLabel className="flex items-center gap-2">{d.field_labels[k] ?? k}<FieldLevel path={["fields", k]} /></FieldLabel>
           <Cell path={["fields", k]} />
         </Field>
       ))}
@@ -379,6 +460,7 @@ function ResultsSection({ doc }: { doc: Doc }) {
       {doc.bang.map((b, bi) => (
         <Block key={bi} title={`${b.muc} ${b.ten}`.trim()} sub={[b.trang && `Trang ${b.trang}`, b.dieu_kien].filter(Boolean).join(" · ")}>
           <div className="text-muted-foreground text-xs">Giới hạn ghi trong biên bản: {b.gioi_han || "không ghi"}</div>
+          {c.notes[String(bi)] && <div className="text-muted-foreground text-xs">{c.notes[String(bi)]}</div>}
           <div className="overflow-x-auto">
             <Table className="min-w-full">
               <TableHeader>
@@ -386,16 +468,19 @@ function ResultsSection({ doc }: { doc: Doc }) {
                   {b.cot.map((col, i) => (
                     <TableHead key={i} className="h-8 min-w-20 text-xs whitespace-normal">{col.ten}{col.don_vi && ` (${col.don_vi})`}</TableHead>
                   ))}
+                  <TableHead className="h-8 w-20 text-xs">Kiểm tra</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {b.dong.map((r, ri) => {
                   const rowActive = c.active.startsWith(keyOf(["bang", bi, "dong", ri]).slice(0, -1) + ",")
+                  const lvl = c.level(["bang", bi, "dong", ri], true)
                   return (
                     <TableRow key={ri} className={rowActive ? "bg-muted" : ""}>
                       {r.o.map((_, ci) => (
                         <TableCell key={ci} className="py-1"><Cell path={["bang", bi, "dong", ri, "o", ci]} className={b.cot[ci]?.loai === "nhan" ? "font-medium" : ""} /></TableCell>
                       ))}
+                      <TableCell className="py-1">{lvl && <LevelBadge l={lvl} />}</TableCell>
                     </TableRow>
                   )
                 })}
