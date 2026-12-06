@@ -3,6 +3,7 @@ import base64
 import json
 import math
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import anthropic
@@ -157,14 +158,50 @@ def _content(images: list[tuple[bytes, int, int]], first_page: int, total: int) 
     return blocks
 
 
-def call_claude(content: list[dict]) -> dict:
-    """Gọi Claude một lần, trả về JSON theo AI_SCHEMA. Test thay hàm này bằng câu trả lời lưu sẵn."""
+def prepare_env() -> None:
+    """Đọc lại .env; dòng rỗng thì dùng mặc định, không dùng giá trị rỗng."""
     reload_settings()
     for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"):
         if not os.getenv(k, "").strip():
-            os.environ.pop(k, None)  # dòng rỗng trong .env thì dùng mặc định, không dùng giá trị rỗng
-    model = model_name()
+            os.environ.pop(k, None)
+
+
+@contextmanager
+def ai_errors(no_network: str = MSG_NO_NETWORK, busy: str = MSG_BUSY, bad_request: str = "Dịch vụ AI không nhận yêu cầu này"):
+    """Đổi lỗi của dịch vụ AI thành lời báo dễ hiểu (đọc biên bản và chatbot dùng chung)."""
     try:
+        yield
+    except anthropic.NotFoundError as e:
+        raise AIError(MSG_BAD_MODEL) from e
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.PaymentRequiredError) as e:
+        raise AIError(MSG_DENIED) from e
+    except (anthropic.RateLimitError, anthropic.OverloadedError, anthropic.InternalServerError,
+            anthropic.ServiceUnavailableError, anthropic.GatewayTimeoutError) as e:
+        raise AIError(busy) from e
+    except anthropic.BadRequestError as e:
+        text = str(e).lower()
+        if "credit" in text or "billing" in text or "balance" in text:
+            raise AIError(MSG_DENIED) from e
+        if "model" in text:
+            raise AIError(MSG_BAD_MODEL) from e
+        raise AIError(f"{bad_request}: {getattr(e, 'message', e)}") from e
+    except anthropic.APIStatusError as e:
+        raise AIError(busy if e.status_code >= 500 else MSG_DENIED) from e
+    except (anthropic.APIConnectionError, anthropic.APITimeoutError) as e:
+        raise AIError(no_network) from e
+    except anthropic.AnthropicError as e:  # chưa có khóa
+        raise AIError(MSG_NO_KEY) from e
+    except TypeError as e:  # thư viện báo thiếu khóa bằng TypeError
+        if "authentication" in str(e).lower():
+            raise AIError(MSG_NO_KEY) from e
+        raise
+
+
+def call_claude(content: list[dict]) -> dict:
+    """Gọi Claude một lần, trả về JSON theo AI_SCHEMA. Test thay hàm này bằng câu trả lời lưu sẵn."""
+    prepare_env()
+    model = model_name()
+    with ai_errors(bad_request="Dịch vụ AI không nhận biên bản này"):
         client = anthropic.Anthropic(timeout=600, max_retries=2)
         params = dict(
             model=model, max_tokens=64000, system=SYSTEM,
@@ -179,30 +216,6 @@ def call_claude(content: list[dict]) -> dict:
             stream = client.messages.stream(**params)
         with stream as s:
             msg = s.get_final_message()
-    except anthropic.NotFoundError as e:
-        raise AIError(MSG_BAD_MODEL) from e
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.PaymentRequiredError) as e:
-        raise AIError(MSG_DENIED) from e
-    except (anthropic.RateLimitError, anthropic.OverloadedError, anthropic.InternalServerError,
-            anthropic.ServiceUnavailableError, anthropic.GatewayTimeoutError) as e:
-        raise AIError(MSG_BUSY) from e
-    except anthropic.BadRequestError as e:
-        text = str(e).lower()
-        if "credit" in text or "billing" in text or "balance" in text:
-            raise AIError(MSG_DENIED) from e
-        if "model" in text:
-            raise AIError(MSG_BAD_MODEL) from e
-        raise AIError(f"Dịch vụ AI không nhận biên bản này: {getattr(e, 'message', e)}") from e
-    except anthropic.APIStatusError as e:
-        raise AIError(MSG_BUSY if e.status_code >= 500 else MSG_DENIED) from e
-    except (anthropic.APIConnectionError, anthropic.APITimeoutError) as e:
-        raise AIError(MSG_NO_NETWORK) from e
-    except anthropic.AnthropicError as e:  # chưa có khóa
-        raise AIError(MSG_NO_KEY) from e
-    except TypeError as e:  # thư viện báo thiếu khóa bằng TypeError
-        if "authentication" in str(e).lower():
-            raise AIError(MSG_NO_KEY) from e
-        raise
 
     if msg.stop_reason == "refusal":
         raise AIError("Dịch vụ AI từ chối đọc biên bản này. Hãy kiểm tra lại file hoặc nhập tay.")

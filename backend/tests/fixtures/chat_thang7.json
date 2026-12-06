@@ -1,0 +1,10 @@
+[
+  {"stop_reason": "tool_use", "content": [
+    {"type": "thinking", "thinking": "Cần tìm biên bản thử trong tháng 7 có cảnh báo.", "signature": "sig-1"},
+    {"type": "text", "text": "Để tôi tìm các biên bản thử trong tháng 7."},
+    {"type": "tool_use", "id": "toolu_01", "name": "tim_bien_ban", "input": {"thang": 7, "co_canh_bao": true}}
+  ]},
+  {"stop_reason": "end_turn", "content": [
+    {"type": "text", "text": "Trong tháng 7/2024 có 1 biên bản đã xác nhận có cảnh báo [[bb:{CO_CANH_BAO}]]: máy biến dòng điện Trench, pha C (số chế tạo 1901825), Lỗi mâu thuẫn ở bảng 11.3 cuộn 5S1-5S2. [[bb:{CHO_DUYET}]] [[bb:999]]"}
+  ]}
+]

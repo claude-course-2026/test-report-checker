@@ -30,4 +30,7 @@
 - [x] Giao diện M3: lọc danh mục, sửa, xóa, màn hình chi tiết thiết bị, nút "Xem các biên bản" (F12, F13)
 - [x] Giao diện M1: nút Xuất Excel theo bộ lọc (F14)
 
-## GĐ4. Chatbot — chưa làm
+## GĐ4. Chatbot — đang làm
+- [x] Máy chủ: hỏi đáp với AI qua các cách tra cứu chỉ đọc biên bản đã xác nhận; câu trả lời kèm biên bản nguồn; báo lỗi dễ hiểu (F17)
+- [ ] Giao diện: bong bóng chat góc phải dưới mọi trang, khung chat, bấm mở biên bản nguồn (F17)
+- [ ] Thử thật một câu hỏi với dịch vụ AI (F17)

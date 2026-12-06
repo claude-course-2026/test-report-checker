@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import ai, devices as DV, export as XL, reports as S
+from app import ai, chat as CH, devices as DV, export as XL, reports as S
 from app.devices import DeviceError
 from app.limits import OPS, NUMERIC, all_limits, as_dict
 from app.database import PDF_DIR, ROOT, SessionLocal, get_db
@@ -313,6 +313,28 @@ def delete_device(device_id: int, db: Session = Depends(get_db)):
         raise HTTPException(409, str(e)) from e
     db.commit()
     return {"deleted": True}
+
+
+# ---------- Chatbot ----------
+class ChatMsg(BaseModel):
+    role: str
+    text: str
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMsg]
+
+
+@app.post("/api/chat")
+def chat_ask(body: ChatIn, db: Session = Depends(get_db)):
+    """Hỏi đáp về biên bản đã xác nhận; câu trả lời kèm biên bản nguồn. Không sửa dữ liệu."""
+    history = [m.model_dump() for m in body.messages]
+    if not history or history[-1]["role"] != "user" or not history[-1]["text"].strip():
+        raise HTTPException(400, "Bạn hãy nhập câu hỏi.")
+    try:
+        return CH.ask(db, history)
+    except ai.AIError as e:
+        raise HTTPException(503, str(e)) from e
 
 
 # ---------- Xuất Excel ----------
