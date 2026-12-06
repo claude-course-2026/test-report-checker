@@ -70,6 +70,8 @@ export type DeviceDetail = Device & {
   hidden_reports: number; test_list: DeviceTest[]
   compare: { tests: { report_id: number; so: string | null; ngay_tu: string | null }[]; rows: { item: string; unit: string; values: (string | null)[] }[] }
 }
+/** Câu trả lời của chatbot: chữ và các biên bản nguồn (đã xác nhận) */
+export type ChatAnswer = { text: string; sources: { report_id: number; so: string }[] }
 export type Path = (string | number)[]
 export type Change = { path: Path; value: string }
 
@@ -109,6 +111,7 @@ export const api = {
   restore: (id: number) => call<ReportItem>("POST", `/api/reports/${id}/restore`),
   remove: (id: number) => call<{ deleted?: boolean; hidden?: boolean }>("DELETE", `/api/reports/${id}`),
   accept: (id: number, paths: Path[]) => call<ReportDetail>("POST", `/api/reports/${id}/accept`, { paths }),
+  chat: (messages: { role: "user" | "assistant"; text: string }[]) => call<ChatAnswer>("POST", "/api/chat", { messages }),
   devices: () => call<Device[]>("GET", "/api/devices"),
   device: (id: number) => call<DeviceDetail>("GET", `/api/devices/${id}`),
   editDevice: (id: number, x: DeviceInput) => call<DeviceDetail>("PATCH", `/api/devices/${id}`, x),

@@ -32,5 +32,5 @@
 
 ## GĐ4. Chatbot — đang làm
 - [x] Máy chủ: hỏi đáp với AI qua các cách tra cứu chỉ đọc biên bản đã xác nhận; câu trả lời kèm biên bản nguồn; báo lỗi dễ hiểu (F17)
-- [ ] Giao diện: bong bóng chat góc phải dưới mọi trang, khung chat, bấm mở biên bản nguồn (F17)
+- [x] Giao diện: bong bóng chat góc phải dưới mọi trang, khung chat, bấm mở biên bản nguồn (F17)
 - [ ] Thử thật một câu hỏi với dịch vụ AI (F17)

@@ -1,5 +1,7 @@
+import { createRoot } from "react-dom/client"
 import { Cpu, FileCheck2, FileText, ScanSearch } from "lucide-react"
 import type { AppConfig } from "@/shell/types"
+import { ChatBubble } from "./Chat"
 import { DeviceDetail } from "./DeviceDetail"
 import { Devices } from "./Devices"
 import { Reports } from "./Reports"
@@ -19,3 +21,8 @@ export const config: AppConfig = {
     { id: "a", label: "Bảng tra cứu", layout: "sidebar" },
   ],
 }
+
+// Bong bóng chat dùng chung, đặt ngoài màn hình để chuyển trang không mất nội dung chat
+const chatRoot = document.createElement("div")
+document.body.appendChild(chatRoot)
+createRoot(chatRoot).render(<ChatBubble />)
