@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { CircleAlert, Cpu, Pencil, Plus } from "lucide-react"
+import { CircleAlert, Cpu, EllipsisVertical, Pencil, Plus, Search, X } from "lucide-react"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -13,9 +16,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { api, errorText, type Device, type Limit, type LimitInput } from "./api"
+import { api, errorText, type Device, type DeviceInput, type Limit, type LimitInput } from "./api"
 import { PageTitle } from "./actions"
-import { ConclusionBadge, openReport, useStore, vn, vnDate } from "./common"
+import { ConclusionBadge, openDevice, useStore, vn, vnDate, WarningCounts } from "./common"
 
 export function Devices() {
   const [tab, setTab] = useState("list")
@@ -38,10 +41,20 @@ export function Devices() {
 function Catalog() {
   const [rows, setRows] = useState<Device[] | null>(null)
   const [error, setError] = useState("")
+  const [q, setQ] = useState("")
+  const [loai, setLoai] = useState("")
+  const [viTri, setViTri] = useState("")
   const load = async () => {
     try { setRows(await api.devices()); setError("") } catch (e) { setError(errorText(e)) }
   }
   useEffect(() => { load() }, [])
+
+  const all = rows ?? []
+  const types = [...new Set(all.map((d) => d.loai).filter(Boolean) as string[])].sort()
+  const places = [...new Set(all.map((d) => d.vi_tri).filter(Boolean) as string[])].sort()
+  const query = q.trim().toLowerCase()
+  const shown = all.filter((d) => (!query || d.serial.toLowerCase().includes(query)) && (!loai || d.loai === loai) && (!viTri || d.vi_tri === viTri))
+  const filtered = !!(query || loai || viTri)
 
   return (
     <>
@@ -49,12 +62,26 @@ function Catalog() {
         <Alert variant="destructive"><CircleAlert /><AlertTitle>Chưa tải được danh mục thiết bị</AlertTitle><AlertDescription>{error}</AlertDescription>
           <AlertAction><Button size="sm" variant="outline" onClick={load}>Thử lại</Button></AlertAction></Alert>
       )}
-      {!rows ? (!error && <Skeleton className="h-48 w-full" />) : !rows.length ? (
+      {!!all.length && (
+        <div className="flex flex-wrap items-center gap-2">
+          <InputGroup className="w-64"><InputGroupAddon><Search /></InputGroupAddon><InputGroupInput placeholder="Tìm số chế tạo" value={q} onChange={(e) => setQ(e.target.value)} /></InputGroup>
+          <NativeSelect value={loai} onChange={(e) => setLoai(e.target.value)}>
+            <NativeSelectOption value="">Mọi loại thiết bị</NativeSelectOption>
+            {types.map((l) => <NativeSelectOption key={l} value={l}>{l}</NativeSelectOption>)}
+          </NativeSelect>
+          <NativeSelect value={viTri} onChange={(e) => setViTri(e.target.value)}>
+            <NativeSelectOption value="">Mọi vị trí</NativeSelectOption>
+            {places.map((l) => <NativeSelectOption key={l} value={l}>{l}</NativeSelectOption>)}
+          </NativeSelect>
+          {filtered && <Button variant="ghost" onClick={() => { setQ(""); setLoai(""); setViTri("") }}><X /> Bỏ lọc</Button>}
+        </div>
+      )}
+      {!rows ? (!error && <Skeleton className="h-48 w-full" />) : !shown.length ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon"><Cpu /></EmptyMedia>
-            <EmptyTitle>Chưa có thiết bị nào</EmptyTitle>
-            <EmptyDescription>Thiết bị sẽ hiện ở đây sau khi bạn xác nhận biên bản đầu tiên.</EmptyDescription>
+            <EmptyTitle>{filtered ? "Không có thiết bị nào khớp bộ lọc" : "Chưa có thiết bị nào"}</EmptyTitle>
+            <EmptyDescription>{filtered ? "Thử bỏ bớt bộ lọc." : "Thiết bị sẽ hiện ở đây sau khi bạn xác nhận biên bản đầu tiên."}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -62,15 +89,16 @@ function Catalog() {
           <Table className="table-fixed">
             <TableHeader><TableRow>
               <TableHead className="w-[28%]">Thiết bị</TableHead><TableHead>Pha</TableHead><TableHead>Vị trí</TableHead><TableHead>Năm SX</TableHead>
-              <TableHead className="w-[16%]">Lần thử</TableHead><TableHead className="w-[20%]">Lần gần nhất</TableHead>
+              <TableHead className="w-[16%]">Lần thử</TableHead><TableHead className="w-[20%]">Lần gần nhất</TableHead><TableHead className="w-12" />
             </TableRow></TableHeader>
             <TableBody>
-              {rows.map((d) => (
-                <TableRow key={d.id} className="cursor-pointer" title="Mở biên bản gần nhất" onClick={() => openReport(d.last_report_id)}>
+              {shown.map((d) => (
+                <TableRow key={d.id} className="cursor-pointer" onClick={() => openDevice(d.id)}>
                   <TableCell><div className="truncate font-medium">{d.hang} {d.serial}</div><div className="text-muted-foreground truncate text-xs">{d.loai}</div></TableCell>
-                  <TableCell>{d.pha}</TableCell><TableCell>{d.vi_tri}</TableCell><TableCell>{d.nam}</TableCell>
-                  <TableCell>{d.tests} lần</TableCell>
-                  <TableCell><span className="inline-flex flex-wrap items-center gap-2 text-sm">{vnDate(d.last_date)}<ConclusionBadge k={d.last_ket_luan} /></span></TableCell>
+                  <TableCell>{d.pha}</TableCell><TableCell className="whitespace-normal">{d.vi_tri}</TableCell><TableCell>{d.nam}</TableCell>
+                  <TableCell>{d.tests} lần<div className="text-muted-foreground text-xs">gần nhất {vnDate(d.last_date)}</div></TableCell>
+                  <TableCell><span className="inline-flex flex-wrap gap-1"><ConclusionBadge k={d.last_ket_luan} /><WarningCounts c={d.last_warnings} /></span></TableCell>
+                  <TableCell><DeviceMenu d={d} onChanged={load} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -79,6 +107,102 @@ function Catalog() {
       )}
       <div className="h-16" />
     </>
+  )
+}
+
+function DeviceMenu({ d, onChanged }: { d: Device; onChanged: () => void }) {
+  const [edit, setEdit] = useState(false)
+  const [del, setDel] = useState(false)
+  return (
+    <div onClick={(e) => e.stopPropagation()}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="Thao tác khác"><EllipsisVertical /></Button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => openDevice(d.id)}>Mở</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setEdit(true)}>Sửa thông tin</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={() => setDel(true)}>Xóa</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DeviceEditDialog key={String(edit)} d={d} open={edit} onOpenChange={setEdit} onSaved={onChanged} />
+      <DeleteDeviceDialog d={d} open={del} onOpenChange={setDel} onDeleted={onChanged} />
+    </div>
+  )
+}
+
+const EDIT_FIELDS: [keyof DeviceInput, string, string][] = [
+  ["loai", "Loại thiết bị", "Ví dụ: Máy biến dòng điện"], ["kieu", "Kiểu", "Ví dụ: Mineral Oil"], ["pha", "Pha", "A, B hoặc C"],
+  ["vi_tri", "Vị trí / ngăn lộ", "Ví dụ: TI271"], ["nam", "Năm sản xuất", "Ví dụ: 2021"], ["dien_ap", "Điện áp định mức", "Ví dụ: 245 kV"],
+  ["tan_so", "Tần số", "Ví dụ: 50 Hz"], ["lap_dat", "Lắp đặt", "Trong nhà hoặc ngoài trời"],
+]
+
+export function DeviceEditDialog({ d, open, onOpenChange, onSaved }: { d: Device; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
+  const [v, setV] = useState<DeviceInput>(() => Object.fromEntries(EDIT_FIELDS.map(([k]) => [k, d[k] ?? ""])))
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    setBusy(true)
+    try {
+      await api.editDevice(d.id, v)
+      toast.success("Đã lưu thông tin thiết bị")
+      onOpenChange(false); onSaved()
+    } catch (e) {
+      toast.error("Chưa lưu được thông tin thiết bị", { description: errorText(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Sửa thông tin thiết bị</DialogTitle>
+          <DialogDescription>Hãng và số chế tạo sửa trong biên bản (thẻ Thiết bị), vì ứng dụng nhận ra thiết bị theo hai mục này.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field><FieldLabel>Hãng</FieldLabel><Input value={d.hang ?? ""} disabled /></Field>
+          <Field><FieldLabel>Số chế tạo</FieldLabel><Input value={d.serial} disabled /></Field>
+          {EDIT_FIELDS.map(([k, label, ph]) => (
+            <Field key={k}><FieldLabel>{label}</FieldLabel><Input placeholder={ph} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></Field>
+          ))}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Hủy</Button>
+          <Button disabled={busy} onClick={save}>Lưu</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Hỏi lại trước khi xóa; thiết bị còn biên bản thì máy chủ chặn và báo lý do */
+function DeleteDeviceDialog({ d, open, onOpenChange, onDeleted }: { d: Device; open: boolean; onOpenChange: (v: boolean) => void; onDeleted: () => void }) {
+  const [blocked, setBlocked] = useState("")
+  const [busy, setBusy] = useState(false)
+  const close = (o: boolean) => { if (!busy) { onOpenChange(o); if (!o) setBlocked("") } }
+  const run = async () => {
+    setBusy(true)
+    try {
+      await api.removeDevice(d.id)
+      toast.success(`Đã xóa thiết bị ${d.serial}`)
+      setBusy(false); close(false); onDeleted()
+    } catch (e) {
+      setBlocked(errorText(e)); setBusy(false)
+    }
+  }
+  return (
+    <AlertDialog open={open} onOpenChange={close}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{blocked ? `Không xóa được thiết bị ${d.serial}` : `Xóa thiết bị ${d.hang ?? ""} ${d.serial}?`}</AlertDialogTitle>
+          <AlertDialogDescription>{blocked || "Thiết bị sẽ bị bỏ khỏi danh mục. Thiết bị còn biên bản gắn vào thì không xóa được."}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          {blocked ? <AlertDialogAction onClick={() => close(false)}>Đã hiểu</AlertDialogAction> : <>
+            <AlertDialogCancel disabled={busy}>Hủy</AlertDialogCancel>
+            <Button variant="destructive" disabled={busy} onClick={run}>Xóa</Button>
+          </>}
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 

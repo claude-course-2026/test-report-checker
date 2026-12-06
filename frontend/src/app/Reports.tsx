@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { CircleAlert, EllipsisVertical, FileText, ListFilter, RotateCcw, Search, X } from "lucide-react"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -14,13 +14,16 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { STATUS_LABEL, type ReportItem, type Status } from "./api"
-import { DeleteDialog, PageTitle, RereadDialog, UploadButton, reread, restore } from "./actions"
-import { applyFilters, ConclusionBadge, emptyFilters, loadReports, openReport, STAT_TABS, statCount, StatusBadge, testDates, useReportsPolling, useStore, vnDateTime, WarningCounts, type Filters } from "./common"
+import { DeleteDialog, ExportButton, PageTitle, RereadDialog, UploadButton, reread, restore } from "./actions"
+import { setState, applyFilters, ConclusionBadge, emptyFilters, loadReports, openReport, STAT_TABS, statCount, StatusBadge, testDates, useReportsPolling, useStore, vnDateTime, WarningCounts, type Filters } from "./common"
 
 export function Reports() {
   useReportsPolling()
-  const { reports, loaded, error } = useStore()
-  const [f, setF] = useState<Filters>(emptyFilters)
+  const { reports, loaded, error, preset } = useStore()
+  const [f, setF] = useState<Filters>(() => (preset ? { ...emptyFilters, q: preset.q } : emptyFilters))
+  useEffect(() => {
+    if (preset) { setF({ ...emptyFilters, q: preset.q }); setState({ preset: null }) }
+  }, [preset])
   const rows = applyFilters(reports, f)
   const set = (p: Partial<Filters>) => setF({ ...f, ...p })
   const types = [...new Set(reports.map((r) => r.loai).filter(Boolean) as string[])].sort()
@@ -28,6 +31,7 @@ export function Reports() {
   return (
     <>
       <PageTitle title="Biên bản" sub="Tải bản scan lên, AI đọc, bạn xem lại và xác nhận">
+        <ExportButton rows={rows} />
         <UploadButton />
       </PageTitle>
       {error && (

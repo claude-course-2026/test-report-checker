@@ -56,10 +56,19 @@ export type HistoryEntry = { at: string; item: string; old: string; new: string;
 export type ReportDetail = ReportItem & {
   doc: Doc | null; table_notes: Record<string, string>; field_labels: Record<string, string>; info_fields: string[]; device_fields: string[]; history: HistoryEntry[]
 }
+export type Counts = { loi: number; can_xem: number }
 export type Device = {
   id: number; serial: string; hang: string | null; loai: string | null; pha: string | null; vi_tri: string | null
-  nam: string | null; kieu: string | null; dien_ap: string | null; tests: number
-  last_date: string | null; last_ket_luan: string | null; last_report_id: number
+  nam: string | null; kieu: string | null; dien_ap: string | null; tan_so: string | null; lap_dat: string | null
+  dac_tinh: { ten: string; gia_tri: string }[]; tests: number
+  last_date: string | null; last_ket_luan: string | null; last_report_id: number | null; last_warnings: Counts
+}
+/** Mục sửa được ở danh mục (hãng và số chế tạo sửa trong biên bản) */
+export type DeviceInput = Partial<Pick<Device, "loai" | "pha" | "vi_tri" | "nam" | "kieu" | "dien_ap" | "tan_so" | "lap_dat">>
+export type DeviceTest = { report_id: number; so: string | null; ngay_tu: string | null; ngay_den: string | null; ket_luan: string | null; warnings: Counts }
+export type DeviceDetail = Device & {
+  hidden_reports: number; test_list: DeviceTest[]
+  compare: { tests: { report_id: number; so: string | null; ngay_tu: string | null }[]; rows: { item: string; unit: string; values: (string | null)[] }[] }
 }
 export type Path = (string | number)[]
 export type Change = { path: Path; value: string }
@@ -101,6 +110,24 @@ export const api = {
   remove: (id: number) => call<{ deleted?: boolean; hidden?: boolean }>("DELETE", `/api/reports/${id}`),
   accept: (id: number, paths: Path[]) => call<ReportDetail>("POST", `/api/reports/${id}/accept`, { paths }),
   devices: () => call<Device[]>("GET", "/api/devices"),
+  device: (id: number) => call<DeviceDetail>("GET", `/api/devices/${id}`),
+  editDevice: (id: number, x: DeviceInput) => call<DeviceDetail>("PATCH", `/api/devices/${id}`, x),
+  removeDevice: (id: number) => call<{ deleted: boolean }>("DELETE", `/api/devices/${id}`),
+  /** Tải file Excel của các biên bản đang hiện về máy */
+  exportExcel: async (ids: number[]) => {
+    let res: Response
+    try {
+      res = await fetch("/api/export", { method: "POST", body: JSON.stringify({ ids }), headers: { "Content-Type": "application/json" } })
+    } catch {
+      throw new Error(NO_SERVER)
+    }
+    if (!res.ok) throw new Error(SERVER_ERROR)
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "bien-ban.xlsx"
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement("a")
+    a.href = url; a.download = name; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  },
   limits: () => call<{ limits: Limit[]; ops: Record<string, string> }>("GET", "/api/limits"),
   addLimit: (x: LimitInput) => call<Limit>("POST", "/api/limits", x),
   editLimit: (id: number, x: Partial<LimitInput>) => call<Limit>("PATCH", `/api/limits/${id}`, x),

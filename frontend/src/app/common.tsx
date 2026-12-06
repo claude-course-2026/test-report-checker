@@ -4,8 +4,15 @@ import { go } from "@/shell/types"
 import { api, errorText, STATUS_LABEL, type Level, type ReportItem, type Status, type Warning } from "./api"
 
 // ---------- Danh sách biên bản dùng chung giữa các màn hình ----------
-type State = { reports: ReportItem[]; loaded: boolean; error: string; reportId: number }
-let state: State = { reports: [], loaded: false, error: "", reportId: Number(sessionStorage.getItem("reportId")) || 0 }
+type State = {
+  reports: ReportItem[]; loaded: boolean; error: string; reportId: number; deviceId: number
+  /** Bộ lọc đặt sẵn khi mở danh sách biên bản từ màn hình khác (ví dụ "Xem các biên bản" của một thiết bị) */
+  preset: { q: string } | null
+}
+let state: State = {
+  reports: [], loaded: false, error: "", reportId: Number(sessionStorage.getItem("reportId")) || 0,
+  deviceId: Number(sessionStorage.getItem("deviceId")) || 0, preset: null,
+}
 const listeners = new Set<() => void>()
 export const setState = (p: Partial<State>) => { state = { ...state, ...p }; listeners.forEach((l) => l()) }
 export const useStore = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
@@ -34,6 +41,11 @@ export function useReportsPolling() {
 // Biên bản đang mở ở màn hình Duyệt; giữ qua lần tải lại trang
 export const openReport = (id: number) => { sessionStorage.setItem("reportId", String(id)); setState({ reportId: id }); go("review") }
 
+// Thiết bị đang mở ở màn hình Chi tiết thiết bị
+export const openDevice = (id: number) => { sessionStorage.setItem("deviceId", String(id)); setState({ deviceId: id }); go("device") }
+/** Mở danh sách biên bản đã lọc sẵn theo chữ tìm (ví dụ số chế tạo) */
+export const showReports = (q: string) => { setState({ preset: { q } }); go("reports") }
+
 // ---------- Định dạng ----------
 /** "2.11" -> "2,11", "-0.03" -> "−0,03"; giữ nguyên chữ */
 export const vn = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? s.trim().replace("-", "−").replace(".", ",") : s)
@@ -51,10 +63,10 @@ export function StatusBadge({ s }: { s: Status }) {
 export function LevelBadge({ l, n }: { l: Level; n?: number }) {
   return <Badge className={l === "loi" ? tone.err : tone.warn}>{n !== undefined ? `${n} ` : ""}{l === "loi" ? "Lỗi" : "Cần xem"}</Badge>
 }
-export function WarningCounts({ w }: { w: Warning[] }) {
-  const loi = w.filter((x) => x.level === "loi").length
-  const xem = w.length - loi
-  if (!w.length) return null
+export function WarningCounts({ w, c }: { w?: Warning[]; c?: { loi: number; can_xem: number } }) {
+  const loi = c ? c.loi : (w ?? []).filter((x) => x.level === "loi").length
+  const xem = c ? c.can_xem : (w ?? []).length - loi
+  if (!loi && !xem) return null
   return <span className="inline-flex flex-wrap gap-1">{loi > 0 && <LevelBadge l="loi" n={loi} />}{xem > 0 && <LevelBadge l="can_xem" n={xem} />}</span>
 }
 export function ConclusionBadge({ k }: { k: string | null }) {

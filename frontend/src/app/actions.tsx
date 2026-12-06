@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
-import { FileUp, RotateCcw, Upload } from "lucide-react"
+import { FileSpreadsheet, FileUp, RotateCcw, Upload } from "lucide-react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -154,5 +154,26 @@ export function PageTitle({ title, sub, children }: { title: string; sub?: React
       </div>
       <div className="ml-auto flex flex-wrap gap-2">{children}</div>
     </div>
+  )
+}
+
+/** Xuất Excel đúng các biên bản đang hiện theo bộ lọc */
+export function ExportButton({ rows }: { rows: ReportItem[] }) {
+  const [busy, setBusy] = useState(false)
+  const run = async () => {
+    setBusy(true)
+    try {
+      await api.exportExcel(rows.map((r) => r.id))
+      toast.success(`Đã xuất ${rows.length} biên bản ra Excel`, { description: "File gồm 3 trang tính: Biên bản, Kết quả đo, Cảnh báo." })
+    } catch (e) {
+      toast.error("Chưa xuất được Excel", { description: errorText(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Button variant="outline" disabled={busy || !rows.length} onClick={run} title={rows.length ? `Xuất ${rows.length} biên bản đang hiện` : "Không có biên bản nào đang hiện"}>
+      {busy ? <Spinner /> : <FileSpreadsheet />} Xuất Excel
+    </Button>
   )
 }
