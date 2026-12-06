@@ -171,7 +171,9 @@ def sync_official(db: Session, report: Report) -> None:
     """Tạo lại kết quả đo và liên kết thiết bị theo dữ liệu hiện tại."""
     report.measurements.clear()
     for m in D.measurements(report.doc):
+        m.pop("chac")
         report.measurements.append(Measurement(**m))
+    before = [l.device for l in report.device_links]
     report.device_links.clear()
     db.flush()
     seen = set()
@@ -190,6 +192,11 @@ def sync_official(db: Session, report: Report) -> None:
                     setattr(dev, k, v)
         db.flush()
         report.device_links.append(ReportDevice(report_id=report.id, device_id=dev.id))
+    db.flush()
+    for dev in before:  # thiết bị cũ không còn biên bản nào (ví dụ đã sửa số chế tạo) thì bỏ khỏi danh mục
+        db.refresh(dev)
+        if not dev.report_links:
+            db.delete(dev)
 
 
 def confirm(db: Session, report: Report) -> None:

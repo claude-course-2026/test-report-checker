@@ -4,13 +4,14 @@ import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import ai, reports as S
+from app import ai, devices as DV, export as XL, reports as S
+from app.devices import DeviceError
 from app.limits import OPS, NUMERIC, all_limits, as_dict
 from app.database import PDF_DIR, ROOT, SessionLocal, get_db
 from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Limit, Report
@@ -275,24 +276,59 @@ def edit_limit(limit_id: int, body: LimitPatch, db: Session = Depends(get_db)):
 
 
 # ---------- Thiết bị ----------
+def get_device(db: Session, device_id: int) -> Device:
+    d = db.get(Device, device_id)
+    if d is None:
+        raise HTTPException(404, "Không tìm thấy thiết bị. Có thể đã bị xóa.")
+    return d
+
+
 @app.get("/api/devices")
 def list_devices(db: Session = Depends(get_db)):
-    """Thiết bị có ít nhất một biên bản đã xác nhận."""
-    out = []
-    for d in db.scalars(select(Device).order_by(Device.vi_tri, Device.serial, Device.pha)):
-        tests = sorted((l.report for l in d.report_links if l.report.status == DA_XAC_NHAN),
-                       key=lambda r: (r.ngay_tu is not None, r.ngay_tu), reverse=True)
-        if not tests:
-            continue
-        last = tests[0]
-        out.append({
-            "id": d.id, "serial": d.serial, "hang": d.hang, "loai": d.loai, "pha": d.pha, "vi_tri": d.vi_tri,
-            "nam": d.nam, "kieu": d.kieu, "dien_ap": d.dien_ap, "tests": len(tests),
-            "last_date": last.ngay_tu and last.ngay_tu.isoformat(), "last_ket_luan": last.ket_luan,
-            "last_report_id": last.id,
-        })
-    return out
+    return DV.all_devices(db)
 
+
+@app.get("/api/devices/{device_id}")
+def device_detail(device_id: int, db: Session = Depends(get_db)):
+    return DV.detail(get_device(db, device_id))
+
+
+@app.patch("/api/devices/{device_id}")
+def edit_device(device_id: int, body: dict, db: Session = Depends(get_db)):
+    d = get_device(db, device_id)
+    try:
+        DV.update(d, body)
+    except DeviceError as e:
+        raise HTTPException(400, str(e)) from e
+    db.commit()
+    return DV.detail(d)
+
+
+@app.delete("/api/devices/{device_id}")
+def delete_device(device_id: int, db: Session = Depends(get_db)):
+    d = get_device(db, device_id)
+    try:
+        DV.delete(db, d)
+    except DeviceError as e:
+        raise HTTPException(409, str(e)) from e
+    db.commit()
+    return {"deleted": True}
+
+
+# ---------- Xuất Excel ----------
+class ExportIn(BaseModel):
+    ids: list[int]
+
+
+@app.post("/api/export")
+def export_excel(body: ExportIn, db: Session = Depends(get_db)):
+    """Xuất đúng các biên bản đang hiện trên danh sách, theo thứ tự đang hiện."""
+    found = {r.id: r for r in db.scalars(select(Report).where(Report.id.in_(body.ids)))} if body.ids else {}
+    rows = [found[i] for i in dict.fromkeys(body.ids) if i in found]
+    data = XL.workbook(rows)
+    name = f"bien-ban-{S.now().date().isoformat()}.xlsx"
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 # Giữ route này ở cuối file: trả file tĩnh, còn lại trả index.html để tải lại trang con không lỗi

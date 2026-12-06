@@ -65,6 +65,9 @@ class Device(Base):
     nam: Mapped[str | None] = mapped_column(String(20))
     kieu: Mapped[str | None] = mapped_column(String(255))
     dien_ap: Mapped[str | None] = mapped_column(String(100))
+    tan_so: Mapped[str | None] = mapped_column(String(50))
+    lap_dat: Mapped[str | None] = mapped_column(String(100))  # trong nhà / ngoài trời
+    dac_tinh: Mapped[list] = mapped_column(JSON, default=list)  # các đặc tính khác: [{ten, gia_tri}]
 
     report_links: Mapped[list["ReportDevice"]] = relationship(back_populates="device")
 

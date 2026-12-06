@@ -23,6 +23,11 @@
 - [x] Giao diện M3: thẻ Giới hạn kiểm tra, thêm, sửa, tắt (F11)
 - [x] Thử thật với file mẫu: đúng các cảnh báo C5, C6 (F4)
 
-## GĐ3. Thiết bị và xuất Excel — chưa làm
+## GĐ3. Thiết bị và xuất Excel — đang làm
+- [x] Thiết bị lưu thêm tần số, lắp đặt, đặc tính khác; API xem chi tiết, sửa, xóa (chặn khi còn biên bản) (F12, F13)
+- [x] Chi tiết thiết bị: các lần thử và bảng so sánh giá trị đo qua các lần (F13)
+- [x] Xuất Excel 3 trang tính Biên bản, Kết quả đo, Cảnh báo theo đúng các biên bản đang hiện (F14)
+- [ ] Giao diện M3: lọc danh mục, sửa, xóa, màn hình chi tiết thiết bị, nút "Xem các biên bản" (F12, F13)
+- [ ] Giao diện M1: nút Xuất Excel theo bộ lọc (F14)
 
 ## GĐ4. Chatbot — chưa làm

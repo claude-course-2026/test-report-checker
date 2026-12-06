@@ -314,7 +314,7 @@ def measurements(doc: dict | None) -> list[dict]:
                     "hang_muc": " · ".join(labels), "pha": col.get("pha") or r.get("pha") or "",
                     "dai_luong": col.get("ten", ""), "don_vi": col.get("don_vi", ""),
                     "text": text, "so": parse_number(text), "khong_do": text == "/",
-                    "trang": c.get("trang") or b.get("trang"),
+                    "trang": c.get("trang") or b.get("trang"), "chac": c.get("chac", True),
                 })
     return rows
 
@@ -325,6 +325,9 @@ def devices(doc: dict | None) -> list[dict]:
         "hang": field(doc, "hang"), "loai": field(doc, "loai_thiet_bi") or None,
         "vi_tri": field(doc, "vi_tri") or None, "kieu": field(doc, "kieu") or None,
         "dien_ap": field(doc, "dien_ap_dinh_muc") or None,
+        "tan_so": field(doc, "tan_so") or None, "lap_dat": field(doc, "lap_dat") or None,
+        "dac_tinh": [{"ten": x.get("ten", "").strip(), "gia_tri": x["gia_tri"]["gia_tri"].strip()}
+                     for x in (doc or {}).get("dac_tinh_khac", []) if x.get("ten", "").strip()],
     }
     out = []
     for t in (doc or {}).get("thiet_bi", []):
