@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: so-bien-ban-thu-nghiem
+    container_name: so-bien-ban-thu-nghiem
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    # Khóa AI và tên model lấy từ file .env (không đưa vào gói)
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:///./data/app.db
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups

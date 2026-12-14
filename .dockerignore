@@ -1,0 +1,13 @@
+.env
+.git
+.venv
+.claude
+.webapp-kit
+**/__pycache__
+**/.pytest_cache
+frontend/node_modules
+frontend/dist
+data
+backups
+samples
+mockup
