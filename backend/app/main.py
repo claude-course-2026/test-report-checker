@@ -10,11 +10,11 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import ai, chat as CH, devices as DV, export as XL, reports as S
+from app import ai, auth as A, chat as CH, devices as DV, export as XL, reports as S
 from app.devices import DeviceError
 from app.limits import OPS, NUMERIC, all_limits, as_dict
 from app.database import PDF_DIR, ROOT, SessionLocal, get_db
-from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Limit, Report
+from app.models import CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, Device, Limit, Report, User
 
 log = logging.getLogger(__name__)
 DIST = (ROOT / "frontend" / "dist").resolve()
@@ -43,6 +43,37 @@ def db_error(_: Request, exc: SQLAlchemyError):
     return JSONResponse({"detail": MSG_DB}, status_code=503)
 
 
+# ---------- Đăng nhập: mọi chức năng dưới /api cần đăng nhập, trừ các địa chỉ dưới đây ----------
+OPEN_API = {"/api/health", "/api/auth/state", "/api/auth/login", "/api/auth/setup", "/api/auth/logout"}
+MSG_LOGIN = "Cần đăng nhập để dùng ứng dụng."
+MSG_TEMP = "Bạn cần đổi mật khẩu tạm trước khi dùng ứng dụng."
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if (path == "/api" or path.startswith("/api/")) and path not in OPEN_API:
+        try:
+            with SessionLocal() as db:
+                user = A.session_user(db, request.cookies.get(A.COOKIE))
+                if user is None:
+                    return JSONResponse({"detail": MSG_LOGIN, "code": "login"}, status_code=401)
+                if user.mat_khau_tam and path != "/api/auth/password":
+                    return JSONResponse({"detail": MSG_TEMP, "code": "temp_password"}, status_code=403)
+                request.state.user_id = user.id
+        except SQLAlchemyError as exc:
+            return db_error(request, exc)
+    return await call_next(request)
+
+
+def me(request: Request, db: Session = Depends(get_db)) -> User:
+    """Người đang đăng nhập (đã được kiểm tra ở bước trên)."""
+    user = db.get(User, getattr(request.state, "user_id", 0))
+    if user is None:
+        raise HTTPException(401, MSG_LOGIN)
+    return user
+
+
 def get_report(db: Session, report_id: int) -> Report:
     r = db.get(Report, report_id)
     if r is None:
@@ -63,7 +94,8 @@ def list_reports(db: Session = Depends(get_db)):
 
 
 @app.post("/api/reports")
-async def upload(files: list[UploadFile], background: BackgroundTasks, db: Session = Depends(get_db)):
+async def upload(files: list[UploadFile], background: BackgroundTasks, db: Session = Depends(get_db),
+                 user: User = Depends(me)):
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     created, skipped = [], []
     for f in files:
@@ -81,7 +113,7 @@ async def upload(files: list[UploadFile], background: BackgroundTasks, db: Sessi
             skipped.append({"file": name, "reason": str(e)})
             continue
         r = Report(file_name=name, file_path=stored, sha256=hashlib.sha256(data).hexdigest(), pages=pages,
-                   status=DANG_DOC, uploaded_at=S.now(), serials=[])
+                   status=DANG_DOC, uploaded_at=S.now(), serials=[], uploaded_by_id=user.id)
         db.add(r)
         db.commit()
         created.append(r.id)
@@ -112,41 +144,43 @@ class Changes(BaseModel):
     changes: list[Change] = []
 
 
-def _apply(db: Session, r: Report, body: Changes):
+def _apply(db: Session, r: Report, body: Changes, user: User):
     try:
-        S.apply_changes(db, r, [c.model_dump() for c in body.changes])
+        S.apply_changes(db, r, [c.model_dump() for c in body.changes], user.id)
     except S.EditError as e:
         raise HTTPException(400, str(e)) from e
 
 
 @app.patch("/api/reports/{report_id}")
-def edit_report(report_id: int, body: Changes, db: Session = Depends(get_db)):
+def edit_report(report_id: int, body: Changes, db: Session = Depends(get_db), user: User = Depends(me)):
     r = get_report(db, report_id)
     if r.status not in (CHO_DUYET, DA_XAC_NHAN):
         raise HTTPException(400, "Biên bản này chưa sửa được (đang đọc, đọc lỗi hoặc đã ẩn).")
-    _apply(db, r, body)
+    _apply(db, r, body, user)
     db.commit()
     return S.detail(r, all_limits(db))
 
 
 @app.post("/api/reports/{report_id}/confirm")
-def confirm_report(report_id: int, body: Changes | None = None, db: Session = Depends(get_db)):
+def confirm_report(report_id: int, body: Changes | None = None, db: Session = Depends(get_db),
+                   user: User = Depends(me)):
     r = get_report(db, report_id)
     if r.status != CHO_DUYET:
         raise HTTPException(400, "Chỉ xác nhận được biên bản đang chờ duyệt.")
     if body and body.changes:
-        _apply(db, r, body)
-    S.confirm(db, r)
+        _apply(db, r, body, user)
+    S.confirm(db, r, user.id)
     db.commit()
     return S.detail(r, all_limits(db))
 
 
 @app.post("/api/reports/{report_id}/reread")
-def reread_report(report_id: int, background: BackgroundTasks, db: Session = Depends(get_db)):
+def reread_report(report_id: int, background: BackgroundTasks, db: Session = Depends(get_db),
+                  user: User = Depends(me)):
     r = get_report(db, report_id)
     if r.status in (DA_XAC_NHAN, DA_AN, DANG_DOC):
         raise HTTPException(400, "Chỉ đọc lại được biên bản chưa xác nhận và không đang đọc.")
-    S.start_reread(db, r)
+    S.start_reread(db, r, user.id)
     db.commit()
     background.add_task(S.process_report, r.id)
     return S.detail(r, all_limits(db))
@@ -335,6 +369,139 @@ def chat_ask(body: ChatIn, db: Session = Depends(get_db)):
         return CH.ask(db, history)
     except ai.AIError as e:
         raise HTTPException(503, str(e)) from e
+
+
+# ---------- Đăng nhập và tài khoản ----------
+def _auth_error(e: A.AuthError):
+    return HTTPException(e.status, str(e))
+
+
+def _set_cookie(resp: Response, token: str) -> None:
+    resp.set_cookie(A.COOKIE, token, max_age=A.SESSION_DAYS * 24 * 3600, httponly=True, samesite="lax")
+
+
+class LoginIn(BaseModel):
+    ten_dang_nhap: str
+    mat_khau: str
+
+
+class SetupIn(BaseModel):
+    ho_ten: str
+    ten_dang_nhap: str
+    mat_khau: str
+
+
+class PasswordIn(BaseModel):
+    mat_khau_cu: str | None = None
+    mat_khau_moi: str
+
+
+class AccountIn(BaseModel):
+    ho_ten: str
+    ten_dang_nhap: str
+    mat_khau: str
+
+
+class ResetIn(BaseModel):
+    mat_khau: str
+
+
+class LockIn(BaseModel):
+    khoa: bool
+
+
+@app.get("/api/auth/state")
+def auth_state(request: Request, db: Session = Depends(get_db)):
+    """Trang đăng nhập hỏi: đã có tài khoản nào chưa, ai đang đăng nhập."""
+    user = A.session_user(db, request.cookies.get(A.COOKIE))
+    return {"has_users": A.has_users(db), "user": A.user_dict(user) if user else None}
+
+
+@app.post("/api/auth/setup")
+def auth_setup(body: SetupIn, response: Response, db: Session = Depends(get_db)):
+    """Tạo tài khoản đầu tiên: chỉ làm được khi chưa có tài khoản nào."""
+    if A.has_users(db):
+        raise HTTPException(400, "Ứng dụng đã có tài khoản. Hãy đăng nhập.")
+    try:
+        user = A.create_user(db, body.ho_ten, body.ten_dang_nhap, body.mat_khau, temporary=False)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    _set_cookie(response, A.start_session(db, user))
+    db.commit()
+    return {"user": A.user_dict(user)}
+
+
+@app.post("/api/auth/login")
+def auth_login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
+    try:
+        user = A.login(db, body.ten_dang_nhap, body.mat_khau)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    _set_cookie(response, A.start_session(db, user))
+    db.commit()
+    return {"user": A.user_dict(user)}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request, response: Response, db: Session = Depends(get_db)):
+    A.end_session(db, request.cookies.get(A.COOKIE))
+    db.commit()
+    response.delete_cookie(A.COOKIE)
+    return {"ok": True}
+
+
+@app.post("/api/auth/password")
+def auth_password(body: PasswordIn, db: Session = Depends(get_db), user: User = Depends(me)):
+    try:
+        A.change_password(db, user, body.mat_khau_cu, body.mat_khau_moi)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    db.commit()
+    return {"user": A.user_dict(user)}
+
+
+def _account(db: Session, account_id: int) -> User:
+    u = db.get(User, account_id)
+    if u is None:
+        raise HTTPException(404, "Không tìm thấy tài khoản.")
+    return u
+
+
+@app.get("/api/accounts")
+def list_accounts(db: Session = Depends(get_db)):
+    return [A.user_dict(u) for u in db.scalars(select(User).order_by(User.id))]
+
+
+@app.post("/api/accounts")
+def add_account(body: AccountIn, db: Session = Depends(get_db)):
+    try:
+        user = A.create_user(db, body.ho_ten, body.ten_dang_nhap, body.mat_khau, temporary=True)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    db.commit()
+    return A.user_dict(user)
+
+
+@app.post("/api/accounts/{account_id}/reset")
+def reset_account(account_id: int, body: ResetIn, db: Session = Depends(get_db), user: User = Depends(me)):
+    target = _account(db, account_id)
+    try:
+        A.reset_password(db, user, target, body.mat_khau)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    db.commit()
+    return A.user_dict(target)
+
+
+@app.post("/api/accounts/{account_id}/lock")
+def lock_account(account_id: int, body: LockIn, db: Session = Depends(get_db), user: User = Depends(me)):
+    target = _account(db, account_id)
+    try:
+        A.set_locked(db, user, target, body.khoa)
+    except A.AuthError as e:
+        raise _auth_error(e) from e
+    db.commit()
+    return A.user_dict(target)
 
 
 # ---------- Xuất Excel ----------

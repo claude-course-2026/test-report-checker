@@ -14,8 +14,11 @@ from app.database import Base, engine
 from app.main import app
 
 
-@pytest.fixture
-def client():
+# Tài khoản dùng chung cho test: client mặc định đã đăng nhập bằng tài khoản này
+TEST_USER = {"ho_ten": "Nguyễn Văn An", "ten_dang_nhap": "an", "mat_khau": "matkhau123"}
+
+
+def _fresh_db():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     from app.database import SessionLocal
@@ -23,7 +26,21 @@ def client():
     with SessionLocal() as db:  # như lúc ứng dụng khởi động: có sẵn bảng giới hạn
         all_limits(db)
         db.commit()
+
+
+@pytest.fixture
+def anon():
+    """Ứng dụng mới, chưa có tài khoản nào, chưa đăng nhập."""
+    _fresh_db()
     return TestClient(app)
+
+
+@pytest.fixture
+def client(anon):
+    """Đã đăng nhập bằng tài khoản "an"."""
+    r = anon.post("/api/auth/setup", json=TEST_USER)
+    assert r.status_code == 200, r.text
+    return anon
 
 
 @pytest.fixture(autouse=True)
