@@ -40,4 +40,4 @@
 - [x] Đăng nhập, tạo tài khoản đầu tiên, đăng xuất, đổi mật khẩu, chặn 5 phút khi sai 5 lần, hết hạn sau 7 ngày không dùng; mọi chức năng cần đăng nhập (F18)
 - [x] API tài khoản: thêm, đặt lại mật khẩu tạm, khóa và mở khóa (F19)
 - [x] Ghi tên người tải lên, xác nhận, sửa; cột Người xác nhận trong Excel; lệnh đặt lại mật khẩu trên máy chủ (F20)
-- [ ] Giao diện: trang Đăng nhập, trang Tài khoản, trình đơn người dùng, tên người làm ở màn hình Duyệt (F18, F19, F20)
+- [x] Giao diện: trang Đăng nhập, trang Tài khoản, trình đơn người dùng, tên người làm ở màn hình Duyệt (F18, F19, F20)

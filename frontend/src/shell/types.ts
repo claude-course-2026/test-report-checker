@@ -17,6 +17,8 @@ export type AppConfig = {
   name: string; subtitle?: string; icon: LucideIcon; screens: Screen[]; variants: Variant[]
   /** Trình đơn người dùng ở chân menu trái hoặc cuối đầu trang */
   userMenu?: ComponentType
+  /** Kiểm tra trước khi mở màn hình (ví dụ chưa đăng nhập thì chuyển về trang Đăng nhập) */
+  useGuard?: (screenId: string) => { wait: boolean; redirect: string | null }
 }
 
 /** Chuyển màn hình từ bất kỳ đâu */

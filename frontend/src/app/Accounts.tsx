@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react"
-import { KeyRound, Lock, LockOpen, UserPlus, Users } from "lucide-react"
+import { useCallback, useEffect, useState, type FormEvent } from "react"
+import { KeyRound, Lock, LockOpen, RefreshCw, UserPlus, Users } from "lucide-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
@@ -9,23 +9,45 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { vnDateTime } from "./common"
-import { ME_ID, mockAccounts, type Account } from "./mock"
+import { api, errorText, type Account } from "./api"
+import { MIN_PASSWORD as MIN } from "./Login"
+import { useSession } from "./session"
 
-const MIN = 8
-
+// Trang Tài khoản (M4): ai đăng nhập cũng thêm, đặt lại mật khẩu tạm, khóa và mở khóa được
 export function Accounts() {
-  const [list, setList] = useState<Account[]>(mockAccounts)
+  const ME_ID = useSession().user?.id
+  const [list, setList] = useState<Account[] | null>(null)
+  const [loadError, setLoadError] = useState("")
   const [adding, setAdding] = useState(false)
   const [reset, setReset] = useState<Account | null>(null)
   const [locking, setLocking] = useState<Account | null>(null)
-  const open = list.filter((a) => !a.khoa).length
 
-  const setLock = (a: Account, khoa: boolean) => {
-    setList((l) => l.map((x) => (x.id === a.id ? { ...x, khoa } : x)))
-    toast.success(khoa ? `Đã khóa tài khoản ${a.ho_ten}. Người này không đăng nhập được nữa.` : `Đã mở khóa tài khoản ${a.ho_ten}.`)
+  const load = useCallback(async () => {
+    setLoadError("")
+    try { setList(await api.accounts()) } catch (e) { setLoadError(errorText(e)) }
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  const replace = (a: Account) => setList((l) => (l ?? []).map((x) => (x.id === a.id ? a : x)))
+  const setLock = async (a: Account, khoa: boolean) => {
+    try {
+      replace(await api.lockAccount(a.id, khoa))
+      toast.success(khoa ? `Đã khóa tài khoản ${a.ho_ten}. Người này không đăng nhập được nữa.` : `Đã mở khóa tài khoản ${a.ho_ten}.`)
+    } catch (e) {
+      toast.error(errorText(e))
+    }
   }
+
+  if (loadError) return (
+    <Alert variant="destructive"><AlertDescription className="flex flex-wrap items-center gap-3">{loadError}
+      <Button size="sm" variant="outline" onClick={load}><RefreshCw /> Thử lại</Button></AlertDescription></Alert>
+  )
+  if (!list) return <div className="space-y-3"><Skeleton className="h-10 w-64" /><Skeleton className="h-48 w-full" /></div>
+  const open = list.filter((a) => !a.khoa).length
 
   return (
     <>
@@ -70,14 +92,14 @@ export function Accounts() {
       </Card>
       <p className="text-muted-foreground flex items-center gap-2 text-xs"><Users className="size-4" /> Tài khoản không xóa được, chỉ khóa, để tên người làm vẫn hiện đúng trong lịch sử biên bản. Đổi mật khẩu của chính bạn ở trình đơn tên bạn, góc dưới bên trái.</p>
 
-      <AddDialog open={adding} onOpenChange={setAdding} taken={list.map((a) => a.ten_dang_nhap)}
-        onAdd={(ho_ten, ten) => {
-          setList((l) => [...l, { id: Math.max(...l.map((x) => x.id)) + 1, ho_ten, ten_dang_nhap: ten, khoa: false, mat_khau_tam: true, dang_nhap_gan_nhat: null, tao_luc: new Date().toISOString() }])
-          toast.success(`Đã thêm ${ho_ten}. Báo người đó tên đăng nhập "${ten}" và mật khẩu tạm; lần đầu đăng nhập sẽ phải đổi mật khẩu.`)
+      <AddDialog open={adding} onOpenChange={setAdding}
+        onAdd={(a) => {
+          setList((l) => [...(l ?? []), a])
+          toast.success(`Đã thêm ${a.ho_ten}. Báo người đó tên đăng nhập "${a.ten_dang_nhap}" và mật khẩu tạm; lần đầu đăng nhập sẽ phải đổi mật khẩu.`)
         }} />
       <ResetDialog account={reset} onClose={() => setReset(null)}
         onDone={(a) => {
-          setList((l) => l.map((x) => (x.id === a.id ? { ...x, mat_khau_tam: true } : x)))
+          replace(a)
           toast.success(`Đã đặt mật khẩu tạm cho ${a.ho_ten}. Lần đăng nhập tới, người này phải đổi mật khẩu.`)
         }} />
       <AlertDialog open={!!locking} onOpenChange={(o) => !o && setLocking(null)}>
@@ -109,18 +131,25 @@ function TempPassword({ value, onChange, error }: { value: string; onChange: (v:
   )
 }
 
-function AddDialog({ open, onOpenChange, taken, onAdd }: { open: boolean; onOpenChange: (o: boolean) => void; taken: string[]; onAdd: (ho_ten: string, ten: string) => void }) {
+function AddDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenChange: (o: boolean) => void; onAdd: (a: Account) => void }) {
   const [name, setName] = useState("")
   const [user, setUser] = useState("")
   const [pass, setPass] = useState("")
   const [error, setError] = useState("")
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const ten = user.trim().toLowerCase()
-    if (!name.trim() || !ten) return setError("Cần nhập họ tên và tên đăng nhập.")
-    if (taken.includes(ten)) return setError(`Tên đăng nhập "${ten}" đã có người dùng.`)
+    if (!name.trim() || !user.trim()) return setError("Cần nhập họ tên và tên đăng nhập.")
     if (pass.length < MIN) return setError(`Mật khẩu cần ít nhất ${MIN} ký tự.`)
-    onAdd(name.trim(), ten); setName(""); setUser(""); setPass(""); setError(""); onOpenChange(false)
+    setBusy(true)
+    try {
+      onAdd(await api.addAccount(name, user, pass))
+      setName(""); setUser(""); setPass(""); setError(""); onOpenChange(false)
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -134,7 +163,7 @@ function AddDialog({ open, onOpenChange, taken, onAdd }: { open: boolean; onOpen
             <TempPassword value={pass} onChange={(v) => { setPass(v); setError("") }} error={error.startsWith("Mật khẩu") ? error : ""} />
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           </FieldGroup>
-          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Thôi</Button><Button type="submit"><UserPlus /> Thêm tài khoản</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Thôi</Button><Button type="submit" disabled={busy}>{busy ? <Spinner /> : <UserPlus />} Thêm tài khoản</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -144,11 +173,20 @@ function AddDialog({ open, onOpenChange, taken, onAdd }: { open: boolean; onOpen
 function ResetDialog({ account, onClose, onDone }: { account: Account | null; onClose: () => void; onDone: (a: Account) => void }) {
   const [pass, setPass] = useState("")
   const [error, setError] = useState("")
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (pass.length < MIN) return setError(`Mật khẩu cần ít nhất ${MIN} ký tự.`)
-    if (account) onDone(account)
-    setPass(""); setError(""); onClose()
+    if (!account) return
+    setBusy(true)
+    try {
+      onDone(await api.resetAccount(account.id, pass))
+      setPass(""); setError(""); onClose()
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <Dialog open={!!account} onOpenChange={(o) => !o && onClose()}>
@@ -160,7 +198,7 @@ function ResetDialog({ account, onClose, onDone }: { account: Account | null; on
             <TempPassword value={pass} onChange={(v) => { setPass(v); setError("") }} error={error.startsWith("Mật khẩu") ? error : ""} />
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           </FieldGroup>
-          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Thôi</Button><Button type="submit"><KeyRound /> Đặt mật khẩu tạm</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Thôi</Button><Button type="submit" disabled={busy}>{busy ? <Spinner /> : <KeyRound />} Đặt mật khẩu tạm</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

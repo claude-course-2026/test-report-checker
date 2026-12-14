@@ -208,7 +208,7 @@ function ReviewReport({ id }: { id: number }) {
       <div className="min-w-0">
         <h2 className="truncate text-lg font-semibold">{d.so || d.file_name}</h2>
         <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-          <span>{d.file_name} · tải lên {vnDateTime(d.uploaded_at)}{d.confirmed_at && ` · xác nhận ${vnDateTime(d.confirmed_at)}`}</span>
+          <span>{d.file_name} · tải lên bởi {d.uploaded_by} lúc {vnDateTime(d.uploaded_at)}{d.confirmed_at && ` · xác nhận bởi ${d.confirmed_by ?? "Không rõ"} lúc ${vnDateTime(d.confirmed_at)}`}</span>
           <StatusBadge s={d.status} /><ConclusionBadge k={d.ket_luan} />
           {saving ? <span className="inline-flex items-center gap-1"><Spinner className="size-3" /> Đang lưu…</span>
             : d.status === "cho_duyet" && unsaved > 0 ? <span className="text-red-800">Còn {unsaved} chỗ chưa lưu được</span> : null}
@@ -509,11 +509,12 @@ function HistoryList({ history }: { history: HistoryEntry[] }) {
   )
   return (
     <Table className="table-fixed">
-      <TableHeader><TableRow><TableHead className="w-32">Thời gian</TableHead><TableHead>Mục</TableHead><TableHead>Cũ → mới</TableHead><TableHead className="w-28">Lúc sửa</TableHead></TableRow></TableHeader>
+      <TableHeader><TableRow><TableHead className="w-32">Thời gian</TableHead><TableHead className="w-36">Người sửa</TableHead><TableHead>Mục</TableHead><TableHead>Cũ → mới</TableHead><TableHead className="w-28">Lúc sửa</TableHead></TableRow></TableHeader>
       <TableBody>
         {history.map((h, i) => (
           <TableRow key={i}>
             <TableCell className="text-xs">{vnDate(h.at)} {h.at.slice(11, 16)}</TableCell>
+            <TableCell className="text-sm whitespace-normal">{h.nguoi === "Không rõ" ? <span className="text-muted-foreground">Không rõ</span> : h.nguoi}</TableCell>
             <TableCell className="text-sm whitespace-normal">{h.item}</TableCell>
             <TableCell className="text-sm whitespace-normal">
               {h.old || h.new ? <><span className="text-muted-foreground">{showValue(h.old) || "trống"}</span> → {showValue(h.new) || "trống"}</> : null}

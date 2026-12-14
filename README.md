@@ -9,6 +9,7 @@
 - **Duyệt rồi mới lưu:** xem lại, sửa chỗ AI đọc sai, rồi bấm **Xác nhận** để lưu chính thức. Mọi lần sửa đều được ghi vào lịch sử.
 - **Danh mục thiết bị:** xem các lần thử của từng thiết bị và so sánh giá trị đo qua các lần.
 - **Xuất Excel** đúng các biên bản đang hiện theo bộ lọc. File gồm 3 trang tính: Biên bản, Kết quả đo, Cảnh báo.
+- **Đăng nhập:** mỗi cán bộ một tài khoản. Biên bản ghi người tải lên, người xác nhận; lịch sử ghi người sửa. Ai đăng nhập cũng thêm tài khoản, đặt lại mật khẩu tạm, khóa và mở khóa được ở trang **Tài khoản** (trình đơn tên bạn, góc dưới bên trái).
 - **Chatbot** ở góc phải dưới mọi trang, ví dụ hỏi *"Thiết bị nào có cảnh báo trong tháng 7?"*. Chatbot chỉ trả lời từ biên bản đã xác nhận, và mỗi câu trả lời kèm nút mở biên bản nguồn.
 
 Mô tả đầy đủ nằm trong [SPEC.md](SPEC.md).
@@ -77,6 +78,8 @@ Mở ứng dụng:
   .\.venv\Scripts\python.exe scripts\lan_ip.py
   ```
 
+Lần đầu mở, ứng dụng hiện mẫu **Tạo tài khoản đầu tiên**. Tạo xong, bạn thêm tài khoản cho đồng nghiệp ở trang **Tài khoản**.
+
 Ứng dụng chỉ chạy khi cửa sổ PowerShell còn mở. Muốn dừng, bấm `Ctrl + C` trong cửa sổ đó, hoặc đóng cửa sổ.
 
 ### Cho máy khác trong mạng mở được
@@ -104,7 +107,8 @@ Mỗi lần chạy tạo một thư mục mới trong `backups\`, đặt tên th
 
 ## Cần biết khi dùng
 
-- **Không có đăng nhập:** ai trong cùng mạng cũng xem và sửa được dữ liệu.
+- **Đăng nhập:** không dùng 7 ngày thì phải đăng nhập lại. Sai mật khẩu 5 lần liên tiếp thì tên đăng nhập đó bị chặn 5 phút. Tài khoản không xóa được, chỉ khóa.
+- **Đăng nhập không mã hóa đường truyền:** ứng dụng chạy bằng `http://`, nên đăng nhập chỉ chặn người không có tài khoản, không chống được người nghe lén trong mạng. Không dùng lại mật khẩu quan trọng khác cho ứng dụng này.
 - **Tốn phí AI:** mỗi lần AI đọc một biên bản, hoặc trả lời một câu hỏi của chatbot, đều tốn một khoản phí nhỏ.
 - **AI có thể đọc nhầm:** luôn đối chiếu với bản PDF trước khi bấm Xác nhận. Biên bản chưa xác nhận không được tính vào danh mục thiết bị, không được tính vào chatbot, và không được tính vào bảng so sánh giá trị đo của thiết bị.
 - **Xóa biên bản:** biên bản đã xác nhận chỉ bị ẩn đi, khôi phục được ở bộ lọc *Đã ẩn*. Biên bản chưa xác nhận thì bị xóa hẳn.
@@ -118,6 +122,8 @@ Mỗi lần chạy tạo một thư mục mới trong `backups\`, đặt tên th
 | Biên bản báo *Đọc lỗi* | Kiểm tra mạng và khóa AI trong `.env`, rồi bấm **Đọc lại** |
 | Chatbot báo không kết nối được dịch vụ AI | Kiểm tra mạng, đợi vài phút rồi bấm **Hỏi lại**. Các trang khác vẫn dùng bình thường |
 | Máy khác không mở được | Kiểm tra ứng dụng còn chạy, hai máy cùng mạng, và đã mở cổng như mục *Cho máy khác trong mạng mở được* |
+| Quên mật khẩu | Nhờ một đồng nghiệp đang đăng nhập vào trang **Tài khoản**, bấm **Đặt lại mật khẩu** |
+| Quên mật khẩu mà không ai đăng nhập được | Trên máy chạy ứng dụng, tại thư mục `test-report-checker`, chạy `.\.venv\Scripts\python.exe scripts\reset_password.py <tên đăng nhập>` rồi gõ mật khẩu tạm. Tài khoản được mở khóa; lần đăng nhập tới phải đổi mật khẩu |
 | Báo cổng 8000 đang bận | Ứng dụng đã chạy ở một cửa sổ khác. Dùng cửa sổ đó, hoặc đóng nó rồi chạy lại |
 
 ## Các thư mục chính

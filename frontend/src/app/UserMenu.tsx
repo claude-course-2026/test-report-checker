@@ -8,15 +8,19 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { go } from "@/shell/types"
-import { ME_ID, mockAccounts } from "./mock"
+import { api, errorText } from "./api"
+import { MIN_PASSWORD } from "./Login"
+import { signOut, useSession } from "./session"
 
 const initials = (name: string) => name.split(" ").filter(Boolean).slice(-2).map((w) => w[0]).join("").toUpperCase()
 
 // Trình đơn tên người dùng ở chân menu trái: Tài khoản, Đổi mật khẩu, Đăng xuất
 export function UserMenu() {
-  const me = mockAccounts.find((a) => a.id === ME_ID)!
+  const me = useSession().user
   const [changing, setChanging] = useState(false)
+  if (!me) return null
   return (
     <>
       <DropdownMenu>
@@ -33,7 +37,7 @@ export function UserMenu() {
           <DropdownMenuItem onSelect={() => go("accounts")}><Users /> Tài khoản</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setChanging(true)}><KeyRound /> Đổi mật khẩu</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => go("login")}><LogOut /> Đăng xuất</DropdownMenuItem>
+          <DropdownMenuItem onSelect={signOut}><LogOut /> Đăng xuất</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ChangePassword open={changing} onOpenChange={setChanging} />
@@ -46,27 +50,35 @@ function ChangePassword({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const [p1, setP1] = useState("")
   const [p2, setP2] = useState("")
   const [error, setError] = useState("")
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (old !== "matkhau123") return setError("Mật khẩu hiện tại không đúng.")
-    if (p1.length < 8) return setError("Mật khẩu cần ít nhất 8 ký tự.")
+    if (p1.length < MIN_PASSWORD) return setError(`Mật khẩu cần ít nhất ${MIN_PASSWORD} ký tự.`)
     if (p1 !== p2) return setError("Hai lần nhập mật khẩu mới không giống nhau.")
-    setOld(""); setP1(""); setP2(""); setError(""); onOpenChange(false)
-    toast.success("Đã đổi mật khẩu.")
+    setBusy(true)
+    try {
+      await api.changePassword(p1, old)
+      setOld(""); setP1(""); setP2(""); setError(""); onOpenChange(false)
+      toast.success("Đã đổi mật khẩu.")
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setBusy(false)
+    }
   }
   const clear = () => setError("")
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <form onSubmit={submit}>
-          <DialogHeader><DialogTitle>Đổi mật khẩu</DialogTitle><DialogDescription>Minh họa: mật khẩu hiện tại là "matkhau123".</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Đổi mật khẩu</DialogTitle><DialogDescription>Mật khẩu mới dùng được ngay ở lần đăng nhập sau.</DialogDescription></DialogHeader>
           <FieldGroup className="py-4">
             <Field><FieldLabel htmlFor="old">Mật khẩu hiện tại</FieldLabel><Input id="old" type="password" autoComplete="current-password" value={old} onChange={(e) => { setOld(e.target.value); clear() }} /></Field>
-            <Field><FieldLabel htmlFor="n1">Mật khẩu mới</FieldLabel><Input id="n1" type="password" autoComplete="new-password" value={p1} onChange={(e) => { setP1(e.target.value); clear() }} /><FieldDescription>Ít nhất 8 ký tự.</FieldDescription></Field>
+            <Field><FieldLabel htmlFor="n1">Mật khẩu mới</FieldLabel><Input id="n1" type="password" autoComplete="new-password" value={p1} onChange={(e) => { setP1(e.target.value); clear() }} /><FieldDescription>Ít nhất {MIN_PASSWORD} ký tự.</FieldDescription></Field>
             <Field><FieldLabel htmlFor="n2">Nhập lại mật khẩu mới</FieldLabel><Input id="n2" type="password" autoComplete="new-password" value={p2} onChange={(e) => { setP2(e.target.value); clear() }} /></Field>
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           </FieldGroup>
-          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Thôi</Button><Button type="submit">Đổi mật khẩu</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Thôi</Button><Button type="submit" disabled={busy}>{busy && <Spinner />} Đổi mật khẩu</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
