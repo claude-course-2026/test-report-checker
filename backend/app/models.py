@@ -44,12 +44,6 @@ class Report(Base):
     # Cảnh báo theo quy tắc R1–R5: tính lại mỗi lần sửa; lúc xác nhận thì lưu cùng biên bản
     warnings: Mapped[list] = mapped_column(JSON, default=list)
 
-    # Người tải lên, người xác nhận (trống: làm trước khi ứng dụng có đăng nhập)
-    uploaded_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    confirmed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    uploaded_by: Mapped["User | None"] = relationship(foreign_keys=[uploaded_by_id], lazy="joined")
-    confirmed_by: Mapped["User | None"] = relationship(foreign_keys=[confirmed_by_id], lazy="joined")
-
     history: Mapped[list["EditHistory"]] = relationship(
         back_populates="report", cascade="all, delete-orphan", order_by="EditHistory.id.desc()")
     measurements: Mapped[list["Measurement"]] = relationship(cascade="all, delete-orphan")
@@ -118,10 +112,8 @@ class EditHistory(Base):
     old: Mapped[str] = mapped_column(Text, default="")
     new: Mapped[str] = mapped_column(Text, default="")
     after_confirm: Mapped[bool] = mapped_column(Boolean, default=False)
-    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))  # người sửa; trống: trước khi có đăng nhập
 
     report: Mapped[Report] = relationship(back_populates="history")
-    user: Mapped["User | None"] = relationship(lazy="joined")
 
 
 class Limit(Base):
@@ -141,33 +133,3 @@ class Limit(Base):
     bat: Mapped[bool] = mapped_column(Boolean, default=True)
     tam: Mapped[bool] = mapped_column(Boolean, default=False)  # mức đề xuất, cần kỹ sư xác nhận
     thu_tu: Mapped[int] = mapped_column(Integer, default=0)
-
-
-class User(Base):
-    """Tài khoản đăng nhập. Không xóa, chỉ khóa, để tên người làm vẫn hiện đúng trong lịch sử."""
-
-    __tablename__ = "users"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    ho_ten: Mapped[str] = mapped_column(String(255))
-    ten_dang_nhap: Mapped[str] = mapped_column(String(100), unique=True)  # luôn viết thường
-    mat_khau: Mapped[str] = mapped_column(String(255))  # mã hóa một chiều, không lưu nguyên văn
-    khoa: Mapped[bool] = mapped_column(Boolean, default=False)
-    mat_khau_tam: Mapped[bool] = mapped_column(Boolean, default=False)  # phải đổi ở lần đăng nhập tới
-    sai_lien_tiep: Mapped[int] = mapped_column(Integer, default=0)
-    chan_den: Mapped[datetime | None] = mapped_column(DateTime)  # sai 5 lần: chặn đăng nhập đến lúc này
-    dang_nhap_gan_nhat: Mapped[datetime | None] = mapped_column(DateTime)
-    tao_luc: Mapped[datetime] = mapped_column(DateTime)
-
-
-class LoginSession(Base):
-    """Phiên đăng nhập. Lưu ở máy chủ nên bật lại máy chủ không phải đăng nhập lại."""
-
-    __tablename__ = "sessions"
-
-    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)  # chỉ lưu mã băm của khóa phiên
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    tao_luc: Mapped[datetime] = mapped_column(DateTime)
-    dung_gan_nhat: Mapped[datetime] = mapped_column(DateTime)
-
-    user: Mapped[User] = relationship(lazy="joined")

@@ -8,7 +8,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import ai, doc as D, rules
-from app.auth import name_of
 from app.database import PDF_DIR, SessionLocal
 from app.limits import all_limits
 from app.models import (CHO_DUYET, DA_AN, DA_XAC_NHAN, DANG_DOC, DOC_LOI, Device, EditHistory, Measurement, Report,
@@ -58,11 +57,10 @@ def mark_interrupted(db: Session) -> None:
     db.commit()
 
 
-def start_reread(db: Session, report: Report, user_id: int | None = None) -> None:
+def start_reread(db: Session, report: Report) -> None:
     if report.doc is not None:
         db.add(EditHistory(report_id=report.id, at=now(), path=None, item="Đọc lại từ đầu",
-                           old="Các chỗ sửa tay trước đó", new="Kết quả AI đọc mới", after_confirm=False,
-                           user_id=user_id))
+                           old="Các chỗ sửa tay trước đó", new="Kết quả AI đọc mới", after_confirm=False))
     report.status, report.error = DANG_DOC, None
     report.doc = report.ai_doc = None
     report.warnings = []
@@ -73,7 +71,7 @@ class EditError(Exception):
     pass
 
 
-def apply_changes(db: Session, report: Report, changes: list[dict], user_id: int | None = None) -> None:
+def apply_changes(db: Session, report: Report, changes: list[dict]) -> None:
     if report.doc is None:
         raise EditError("Biên bản chưa có dữ liệu để sửa.")
     data = copy.deepcopy(report.doc)
@@ -92,7 +90,7 @@ def apply_changes(db: Session, report: Report, changes: list[dict], user_id: int
         if tuple(path) not in edited_paths and D.value_at(report.ai_doc, path) == old:
             shown_old = f"AI đọc: {old}"
         db.add(EditHistory(report_id=report.id, at=now(), path=path, item=D.label_for(data, path),
-                           old=shown_old, new=value, after_confirm=after, user_id=user_id))
+                           old=shown_old, new=value, after_confirm=after))
         edited_paths.add(tuple(path))
     report.doc = data
     apply_summary(report)
@@ -201,9 +199,9 @@ def sync_official(db: Session, report: Report) -> None:
             db.delete(dev)
 
 
-def confirm(db: Session, report: Report, user_id: int | None = None) -> None:
+def confirm(db: Session, report: Report) -> None:
     """Lưu chính thức; cảnh báo còn lại lưu cùng biên bản."""
-    report.status, report.confirmed_at, report.confirmed_by_id = DA_XAC_NHAN, now(), user_id
+    report.status, report.confirmed_at = DA_XAC_NHAN, now()
     sync_official(db, report)
     refresh_warnings(db, report)
     refresh_pending(db)  # lần thử này thành "lần thử trước" của các biên bản khác
@@ -217,7 +215,6 @@ def list_item(r: Report) -> dict:
         "ngay_den": r.ngay_den and r.ngay_den.isoformat(), "ket_luan": r.ket_luan, "status": r.status,
         "error": r.error, "pages": r.pages, "uploaded_at": r.uploaded_at.isoformat(),
         "confirmed_at": r.confirmed_at and r.confirmed_at.isoformat(),
-        "uploaded_by": name_of(r.uploaded_by), "confirmed_by": name_of(r.confirmed_by) if r.confirmed_at else None,
         "warnings": r.warnings or [],
     }
 
@@ -227,5 +224,5 @@ def detail(r: Report, limits: list[dict] | None = None) -> dict:
         **list_item(r), "doc": r.doc, "table_notes": rules.table_notes(r.doc, limits or []),
         "field_labels": D.FIELD_LABELS, "info_fields": D.INFO_FIELDS, "device_fields": D.DEVICE_FIELDS,
         "history": [{"at": h.at.isoformat(), "item": h.item, "old": h.old, "new": h.new,
-                     "after_confirm": h.after_confirm, "nguoi": name_of(h.user)} for h in r.history],
+                     "after_confirm": h.after_confirm} for h in r.history],
     }

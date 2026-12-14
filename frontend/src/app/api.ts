@@ -51,16 +51,8 @@ export type ReportItem = {
   id: number; file_name: string; so: string | null; loai: string | null; vi_tri: string | null; hang: string | null
   serials: string[]; ngay_tu: string | null; ngay_den: string | null; ket_luan: string | null; status: Status
   error: string | null; pages: number | null; uploaded_at: string; confirmed_at: string | null; warnings: Warning[]
-  /** Họ tên người tải lên, người xác nhận; "Không rõ" nếu làm trước khi có đăng nhập */
-  uploaded_by: string; confirmed_by: string | null
 }
-export type HistoryEntry = { at: string; item: string; old: string; new: string; after_confirm: boolean; nguoi: string }
-/** Tài khoản đăng nhập */
-export type Account = {
-  id: number; ho_ten: string; ten_dang_nhap: string; khoa: boolean; mat_khau_tam: boolean
-  dang_nhap_gan_nhat: string | null; tao_luc: string
-}
-export type AuthState = { has_users: boolean; user: Account | null }
+export type HistoryEntry = { at: string; item: string; old: string; new: string; after_confirm: boolean }
 export type ReportDetail = ReportItem & {
   doc: Doc | null; table_notes: Record<string, string>; field_labels: Record<string, string>; info_fields: string[]; device_fields: string[]; history: HistoryEntry[]
 }
@@ -86,14 +78,6 @@ export type Change = { path: Path; value: string }
 const NO_SERVER = "Không kết nối được máy chủ ứng dụng. Kiểm tra máy chạy ứng dụng còn bật và cùng mạng, rồi thử lại."
 const SERVER_ERROR = "Máy chủ ứng dụng gặp lỗi. Các chỗ bạn vừa sửa vẫn còn trên màn hình, hãy thử lại sau ít phút."
 
-/** Máy chủ báo hết đăng nhập (401) hoặc phải đổi mật khẩu tạm (403): trang Đăng nhập lắng nghe để đưa người dùng về */
-type AuthLost = "login" | "temp_password"
-const authListeners = new Set<(why: AuthLost) => void>()
-export const onAuthLost = (fn: (why: AuthLost) => void) => { authListeners.add(fn); return () => { authListeners.delete(fn) } }
-const checkAuth = (status: number, code: unknown) => {
-  if ((status === 401 && code === "login") || (status === 403 && code === "temp_password")) authListeners.forEach((l) => l(code))
-}
-
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response
   try {
@@ -106,9 +90,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
   }
   if (!res.ok) {
     let detail = ""
-    let code: unknown
-    try { const j = await res.json(); code = j.code; if (typeof j.detail === "string") detail = j.detail } catch { /* không phải JSON */ }
-    checkAuth(res.status, code)
+    try { const j = await res.json(); if (typeof j.detail === "string") detail = j.detail } catch { /* không phải JSON */ }
     throw new Error(detail || SERVER_ERROR)
   }
   return res.json()
@@ -142,11 +124,7 @@ export const api = {
     } catch {
       throw new Error(NO_SERVER)
     }
-    if (!res.ok) {
-      let detail = ""
-      try { const j = await res.json(); checkAuth(res.status, j.code); detail = typeof j.detail === "string" ? j.detail : "" } catch { /* không phải JSON */ }
-      throw new Error(detail || SERVER_ERROR)
-    }
+    if (!res.ok) throw new Error(SERVER_ERROR)
     const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "bien-ban.xlsx"
     const url = URL.createObjectURL(await res.blob())
     const a = document.createElement("a")
@@ -156,16 +134,6 @@ export const api = {
   limits: () => call<{ limits: Limit[]; ops: Record<string, string> }>("GET", "/api/limits"),
   addLimit: (x: LimitInput) => call<Limit>("POST", "/api/limits", x),
   editLimit: (id: number, x: Partial<LimitInput>) => call<Limit>("PATCH", `/api/limits/${id}`, x),
-  // Đăng nhập và tài khoản
-  authState: () => call<AuthState>("GET", "/api/auth/state"),
-  login: (ten_dang_nhap: string, mat_khau: string) => call<{ user: Account }>("POST", "/api/auth/login", { ten_dang_nhap, mat_khau }),
-  setup: (ho_ten: string, ten_dang_nhap: string, mat_khau: string) => call<{ user: Account }>("POST", "/api/auth/setup", { ho_ten, ten_dang_nhap, mat_khau }),
-  logout: () => call<{ ok: boolean }>("POST", "/api/auth/logout"),
-  changePassword: (mat_khau_moi: string, mat_khau_cu?: string) => call<{ user: Account }>("POST", "/api/auth/password", { mat_khau_cu, mat_khau_moi }),
-  accounts: () => call<Account[]>("GET", "/api/accounts"),
-  addAccount: (ho_ten: string, ten_dang_nhap: string, mat_khau: string) => call<Account>("POST", "/api/accounts", { ho_ten, ten_dang_nhap, mat_khau }),
-  resetAccount: (id: number, mat_khau: string) => call<Account>("POST", `/api/accounts/${id}/reset`, { mat_khau }),
-  lockAccount: (id: number, khoa: boolean) => call<Account>("POST", `/api/accounts/${id}/lock`, { khoa }),
 }
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : SERVER_ERROR)

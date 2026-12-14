@@ -7,7 +7,6 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from app import doc as D
-from app.auth import name_of
 from app.models import Report
 
 STATUS = {"dang_doc": "Đang đọc", "doc_loi": "Đọc lỗi", "cho_duyet": "Chờ duyệt",
@@ -54,8 +53,7 @@ def workbook(reports: list[Report]) -> bytes:
 
     head = ["Số biên bản", "Loại thiết bị", "Hãng", "Số chế tạo", "Vị trí / ngăn lộ", "Ngày thử từ", "Ngày thử đến",
             "Ngày phát hành", "Kết luận", "Cảnh báo Lỗi", "Cảnh báo Cần xem", "Trạng thái",
-            *[D.FIELD_LABELS[k] for k in EXTRA_FIELDS], "Tên file", "Số trang", "Tải lên lúc", "Xác nhận lúc",
-            "Người xác nhận"]
+            *[D.FIELD_LABELS[k] for k in EXTRA_FIELDS], "Tên file", "Số trang", "Tải lên lúc", "Xác nhận lúc"]
     rows = []
     for r in reports:
         w = r.warnings or []
@@ -65,7 +63,7 @@ def workbook(reports: list[Report]) -> bytes:
             _so(r), r.loai, r.hang, ", ".join(r.serials or []), r.vi_tri, r.ngay_tu, r.ngay_den,
             D.parse_date(issued) or issued or None, r.ket_luan, loi, len(w) - loi, STATUS.get(r.status, r.status),
             *[D.field(r.doc, k) or None for k in EXTRA_FIELDS],
-            r.file_name, r.pages, r.uploaded_at, r.confirmed_at, name_of(r.confirmed_by) if r.confirmed_at else None,
+            r.file_name, r.pages, r.uploaded_at, r.confirmed_at,
         ])
     _sheet(wb, "Biên bản", head, rows, {1: 28, 2: 24, 4: 28, 5: 16, 12: 14}, first=True)
 

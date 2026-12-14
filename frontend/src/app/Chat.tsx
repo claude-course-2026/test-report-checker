@@ -17,8 +17,6 @@ let chat = { msgs: [WELCOME] as Msg[], busy: false }
 const subs = new Set<() => void>()
 const setChat = (p: Partial<typeof chat>) => { chat = { ...chat, ...p }; subs.forEach((f) => f()) }
 const useChat = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => chat)
-/** Xóa cuộc trò chuyện (đổi người đăng nhập thì người sau không thấy câu hỏi của người trước) */
-export const resetChat = () => setChat({ msgs: [WELCOME], busy: false })
 
 async function ask(q: string) {
   const question = q.trim()

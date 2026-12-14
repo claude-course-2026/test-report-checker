@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react"
 import { Toaster } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { Spinner } from "@/components/ui/spinner"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { go, type AppConfig } from "./types"
-
-const noGuard = () => ({ wait: false, redirect: null })
 
 // Khung trang dùng chung: không chứa nghiệp vụ. Nội dung khai báo trong src/app/config.tsx
 export function AppShell({ config }: { config: AppConfig }) {
@@ -16,7 +13,6 @@ export function AppShell({ config }: { config: AppConfig }) {
   const [hash, setHash] = useState(location.hash.slice(1))
   const variant = config.variants.find((v) => v.id === variantId) ?? config.variants[0]
   const screen = config.screens.find((s) => s.id === hash) ?? config.screens[0]
-  const guard = (config.useGuard ?? noGuard)(screen.id)
 
   const menu = config.screens.filter((s) => !s.hidden && !s.parent)
   const activeId = screen.parent ?? screen.id
@@ -53,18 +49,6 @@ export function AppShell({ config }: { config: AppConfig }) {
     </div>
   )
 
-  useEffect(() => { if (guard.redirect) go(guard.redirect) }, [guard.redirect])
-  if (guard.wait || guard.redirect) return (
-    <div className="text-muted-foreground flex min-h-svh items-center justify-center gap-2 text-sm"><Spinner /> Đang mở…</div>
-  )
-  if (screen.bare) return (
-    <TooltipProvider>
-      <screen.component variant={variant} />
-      <Toaster richColors position="top-center" />
-    </TooltipProvider>
-  )
-  const UserMenu = config.userMenu
-
   return (
     <TooltipProvider>
       {variant.layout === "sidebar" ? (
@@ -78,7 +62,6 @@ export function AppShell({ config }: { config: AppConfig }) {
                 ))}
               </SidebarMenu></SidebarGroupContent></SidebarGroup>
             </SidebarContent>
-            {UserMenu && <SidebarFooter className="p-2"><UserMenu /></SidebarFooter>}
           </Sidebar>
           <SidebarInset>
             <header className="flex min-h-14 flex-wrap items-center gap-3 border-b px-4 py-2 lg:px-6"><SidebarTrigger /><h1 className="font-medium">{screen.label}</h1>{switcher}</header>
@@ -97,7 +80,6 @@ export function AppShell({ config }: { config: AppConfig }) {
               </nav>
             )}
             {switcher}
-            {UserMenu && <div className="ml-auto"><UserMenu /></div>}
           </header>
           <div className="mx-auto flex max-w-7xl flex-col">
             {variant.layout === "tabs" && (

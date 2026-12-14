@@ -4,7 +4,7 @@ status: approved
 # Sổ biên bản thử nghiệm
 
 ## Mục tiêu
-Cán bộ của đơn vị tải bản scan biên bản thử nghiệm thiết bị điện lên. AI đọc thông tin thiết bị và các bảng kết quả đo, ứng dụng chỉ ra chỗ bất thường để người xem đối chiếu với bản PDF, sửa chỗ đọc sai rồi xác nhận lưu chính thức. Dữ liệu đã xác nhận tra cứu được theo từng thiết bị, xuất được Excel và hỏi đáp được qua chatbot. Dùng trong mạng nội bộ; mỗi cán bộ đăng nhập bằng tài khoản riêng để ứng dụng ghi được ai đã sửa, ai đã xác nhận.
+Cán bộ của đơn vị tải bản scan biên bản thử nghiệm thiết bị điện lên. AI đọc thông tin thiết bị và các bảng kết quả đo, ứng dụng chỉ ra chỗ bất thường để người xem đối chiếu với bản PDF, sửa chỗ đọc sai rồi xác nhận lưu chính thức. Dữ liệu đã xác nhận tra cứu được theo từng thiết bị, xuất được Excel và hỏi đáp được qua chatbot. Dùng trong mạng nội bộ, không đăng nhập.
 
 ## Chức năng
 - F1. Tải lên một hoặc nhiều file PDF biên bản (chọn file hoặc kéo thả). Mỗi file là một biên bản. File không phải PDF thì báo và bỏ qua file đó.
@@ -24,14 +24,11 @@ Cán bộ của đơn vị tải bản scan biên bản thử nghiệm thiết b
 - F15. Báo lỗi dễ hiểu khi AI hoặc cơ sở dữ liệu gặp sự cố, nói rõ dữ liệu có bị mất không và nên làm gì.
 - F16. Máy khác trong cùng mạng mở được ứng dụng bằng địa chỉ của máy chạy ứng dụng.
 - F17. Chatbot: bong bóng ở góc phải dưới mọi trang, bấm mở khung chat. Chỉ trả lời từ dữ liệu đã xác nhận; mỗi câu trả lời kèm đường dẫn tới biên bản nguồn. Không có trang hỏi đáp riêng.
-- F18. Đăng nhập: mọi trang và mọi chức năng (kể cả file PDF, xuất Excel, chatbot) chỉ dùng được sau khi đăng nhập bằng tên đăng nhập và mật khẩu. Không dùng 7 ngày thì phải đăng nhập lại. Nút Đăng xuất ở góc trên. Sai mật khẩu 5 lần liên tiếp thì tên đăng nhập đó bị chặn 5 phút. Khi chưa có tài khoản nào (lần đầu chạy), trang đăng nhập cho tạo tài khoản đầu tiên.
-- F19. Tài khoản: ai đã đăng nhập cũng làm được (không chia quyền): thêm tài khoản (họ tên, tên đăng nhập, mật khẩu tạm), đặt lại mật khẩu cho người quên (mật khẩu tạm), khóa và mở khóa tài khoản. Không xóa tài khoản. Không tự khóa chính mình; luôn còn ít nhất một tài khoản đang mở. Người đăng nhập bằng mật khẩu tạm phải đổi mật khẩu ngay. Mỗi người tự đổi được mật khẩu của mình. Mật khẩu ít nhất 8 ký tự.
-- F20. Ghi tên người làm: biên bản ghi người tải lên và người xác nhận; mỗi dòng lịch sử chỉnh sửa (kể cả "Đọc lại") ghi người sửa. Trang tính Biên bản trong file Excel thêm cột Người xác nhận. Dữ liệu có từ trước khi có đăng nhập ghi "Không rõ".
 
 ## Dữ liệu
 | Loại thông tin | Các mục cần lưu | Bắt buộc | Ghi chú |
 |---|---|---|---|
-| Biên bản | Số biên bản, tên biên bản (ví dụ "Báo cáo kết quả thử nghiệm"), đơn vị thử nghiệm, khách hàng, nơi thử nghiệm, vị trí/ngăn lộ, mục đích, loại thiết bị, tiêu chuẩn áp dụng, điều kiện môi trường (nhiệt độ, độ ẩm), ngày thử từ – đến, ngày phát hành, kết luận (Đạt / Không đạt), người thử nghiệm, người ký, file PDF, số trang, trạng thái, thời điểm tải lên, người tải lên, thời điểm xác nhận, người xác nhận | Số biên bản, loại thiết bị, ngày thử, kết luận | Trạng thái: Đang đọc, Đọc lỗi, Chờ duyệt, Đã xác nhận, Đã ẩn. Mẫu: "03-07/2024/BCKQ-TPPĐN3", thử 03/07/2024 – 07/07/2024, phát hành 30/07/2024 |
+| Biên bản | Số biên bản, tên biên bản (ví dụ "Báo cáo kết quả thử nghiệm"), đơn vị thử nghiệm, khách hàng, nơi thử nghiệm, vị trí/ngăn lộ, mục đích, loại thiết bị, tiêu chuẩn áp dụng, điều kiện môi trường (nhiệt độ, độ ẩm), ngày thử từ – đến, ngày phát hành, kết luận (Đạt / Không đạt), người thử nghiệm, người ký, file PDF, số trang, trạng thái, thời điểm tải lên, thời điểm xác nhận | Số biên bản, loại thiết bị, ngày thử, kết luận | Trạng thái: Đang đọc, Đọc lỗi, Chờ duyệt, Đã xác nhận, Đã ẩn. Mẫu: "03-07/2024/BCKQ-TPPĐN3", thử 03/07/2024 – 07/07/2024, phát hành 30/07/2024 |
 | Thiết bị | Loại, hãng, kiểu (mẫu: "Mineral Oil"), số chế tạo, pha, năm sản xuất, điện áp định mức, tần số, vị trí lắp đặt (trong nhà/ngoài trời), vị trí/ngăn lộ, các đặc tính khác (tên – giá trị) | Loại, số chế tạo | Mỗi pha một thiết bị. Nhận diện bằng hãng + số chế tạo. Mẫu: 3 thiết bị Trench 2101036 (A), 2101037 (B), 1901825 (C) |
 | Cuộn dây (máy biến dòng) | Tên cuộn, tỉ số, công suất, cấp chính xác — theo từng pha | | Mẫu: 2S1-2S2 cấp 0.2 ở pha A, B và 5P20 ở pha C; 5S1-5S2 chỉ có ở pha A, B |
 | Thiết bị dùng để thử | Mã tài sản, tên/mã hiệu, hãng, ngày hiệu chuẩn | | Mẫu: 4 thiết bị, hiệu chuẩn 5/2024 |
@@ -39,8 +36,7 @@ Cán bộ của đơn vị tải bản scan biên bản thử nghiệm thiết b
 | Bảng kết quả đo | Mục (ví dụ 11.2), tên phép thử, tiêu chuẩn, điều kiện (nhiệt độ, điện áp thử), giới hạn ghi trong biên bản (nguyên văn), trang | | Mẫu: 6 bảng 11.2–11.7 |
 | Kết quả đo | Bảng, hạng mục (cuộn dây/sơ đồ đo), pha, đại lượng, giá trị nguyên văn, giá trị số, đơn vị, không đo ("/"), trang, vị trí trên trang, AI chắc hay không | | Mỗi giá trị một dòng. "/" là không đo, không phải bỏ trống |
 | Cảnh báo | Mã quy tắc, mức (Lỗi / Cần xem), nội dung, ô liên quan, trang, vị trí | | Lưu cùng biên bản khi xác nhận |
-| Lịch sử chỉnh sửa | Biên bản, thời gian, người sửa, mục, giá trị cũ, giá trị mới, trước/sau xác nhận | | Dữ liệu cũ: người sửa "Không rõ" |
-| Tài khoản | Họ tên, tên đăng nhập, mật khẩu (chỉ lưu dạng mã hóa một chiều, không ai xem lại được), đang mở/đã khóa, phải đổi mật khẩu, lần đăng nhập gần nhất, thời điểm tạo | Họ tên, tên đăng nhập, mật khẩu | Tên đăng nhập không trùng, không phân biệt hoa thường. Không xóa, chỉ khóa |
+| Lịch sử chỉnh sửa | Biên bản, thời gian, mục, giá trị cũ, giá trị mới, trước/sau xác nhận | | Không lưu tên người sửa |
 | Giới hạn kiểm tra | Loại thiết bị, phép thử, đại lượng, áp dụng cho (ví dụ cấp chính xác), điều kiện so (>, ≥, <, ≤, trị tuyệt đối ≤), giá trị, đơn vị, nguồn, bật/tắt | | Làm sẵn cho máy biến dòng, xem R1 |
 
 ## Màn hình
@@ -48,9 +44,6 @@ Cán bộ của đơn vị tải bản scan biên bản thử nghiệm thiết b
 - M2. **Duyệt biên bản** (chi tiết, mở từ M1): trái là PDF (lật trang, phóng to, khung tô vị trí); phải có các thẻ: Cảnh báo (bấm để nhảy tới vị trí), Thông tin chung, Thiết bị, Kết quả đo (mỗi bảng một khối, ô sửa được, ô có cảnh báo hiện nhãn), Lịch sử. Nút chính: Xác nhận (chưa xác nhận) hoặc Lưu thay đổi (đã xác nhận). Nút phụ: Đọc lại, Xóa/Ẩn. Báo "Có thể trùng với biên bản ..." kèm đường dẫn.
 - M3. **Thiết bị**: hai thẻ. *Danh mục*: lọc theo loại, vị trí, tìm số chế tạo; bảng thiết bị; bấm mở chi tiết thiết bị (thông số, sửa thông tin, các lần thử, bảng so sánh giá trị qua các lần, nút "Xem các biên bản" mở M1 đã lọc theo thiết bị). *Giới hạn kiểm tra*: bảng giới hạn sửa được.
 - Chatbot: bong bóng góc phải dưới trên M1, M2, M3 (giai đoạn 4).
-- M0. **Đăng nhập**: tên đăng nhập, mật khẩu, nút Đăng nhập; báo "Sai tên đăng nhập hoặc mật khẩu" hoặc "Tạm khóa 5 phút vì nhập sai nhiều lần". Lần đầu chạy (chưa có tài khoản): thay bằng mẫu Tạo tài khoản đầu tiên (họ tên, tên đăng nhập, mật khẩu, nhập lại mật khẩu). Đăng nhập bằng mật khẩu tạm: chuyển sang mẫu Đổi mật khẩu trước khi vào ứng dụng.
-- M4. **Tài khoản** (mở từ trình đơn tên người dùng ở góc trên, cùng với Đổi mật khẩu và Đăng xuất): bảng họ tên, tên đăng nhập, trạng thái (Đang mở/Đã khóa), lần đăng nhập gần nhất; nút chính Thêm tài khoản; mỗi dòng có Đặt lại mật khẩu, Khóa/Mở khóa (hỏi lại trước khi khóa).
-- M2 thêm: dòng "Tải lên bởi …", "Xác nhận bởi … lúc …"; thẻ Lịch sử thêm cột Người sửa.
 
 ## Quy tắc kiểm tra
 Mức **Lỗi**: R1, R3. Mức **Cần xem**: R2, R4, R5. Giá trị ghi "/" là không đo, không xét R1. Các ô cùng một dòng của bảng mắc cùng một quy tắc thì gộp thành một cảnh báo, ghi rõ các pha (ví dụ "pha A, B").
@@ -92,8 +85,6 @@ Các giá trị dưới đây đều sửa được trong bảng Giới hạn ki
 - **Chatbot** (GĐ4): chỉ đọc dữ liệu đã xác nhận, không sửa dữ liệu. Mỗi câu trả lời kèm đường dẫn tới biên bản nguồn; không tìm thấy thì nói không có, không đoán.
 
 ## Ghi chú kỹ thuật
-- Đăng nhập: ứng dụng chạy bằng `http://` trong mạng nội bộ, không mã hóa đường truyền, nên mật khẩu đi qua mạng ở dạng đọc được. Đăng nhập chặn người không có tài khoản và ghi được ai làm gì, không chống được người nghe lén trong mạng. Mật khẩu không lưu nguyên văn. Ghi nhớ đăng nhập bằng phiên lưu ở máy chủ; tắt máy chủ không làm mất phiên.
-- Quên mật khẩu mà không còn ai đăng nhập được (ví dụ chỉ có một tài khoản): người quản lý máy chủ chạy lệnh đặt lại mật khẩu (ghi trong README).
 - File mẫu: bản scan 4 trang, khổ A4, **không có lớp chữ**, có dấu đỏ đè lên một số chữ ở mép phải. Chữ in tiếng Việt kèm tiếng Anh. Bảng có ô gộp (ví dụ cột Phase ở bảng 11.3 gộp 5 dòng). Số dùng dấu chấm thập phân ("2.11", "-0.07"); ứng dụng hiện theo kiểu Việt Nam ("2,11") nhưng vẫn giữ nguyên văn.
 - Cách đọc: chuyển từng trang thành ảnh, gửi cho AI kèm hướng dẫn trả về đúng khuôn dữ liệu. Biên bản dài thì gửi theo nhóm trang. Ước tính khoảng 1 phút cho một biên bản 4 trang; trong lúc đó trạng thái là "Đang đọc", người dùng làm việc khác được.
 - Ứng dụng chạy trong mạng nội bộ nhưng máy chạy ứng dụng cần ra được Internet để dùng AI. Mất mạng thì vẫn xem, sửa, xác nhận, tra cứu được; chỉ đọc mới và chatbot báo lỗi.
@@ -132,13 +123,6 @@ Dữ liệu thử: file mẫu `samples/bien-ban-03.pdf`; các tiêu chí ghi "(d
 - [ ] C21. Từ một máy khác trong cùng mạng, mở địa chỉ ứng dụng thì dùng được như trên máy chủ.
 - [ ] C22. Với dữ liệu thử có 3 biên bản đã xác nhận thử trong tháng 7/2024, 1 biên bản có cảnh báo: hỏi chatbot "thiết bị nào có cảnh báo trong tháng 7" thì trả lời đúng thiết bị đó kèm đường dẫn mở được biên bản nguồn; biên bản chưa xác nhận không được nhắc tới.
 - [ ] C23. Khi dịch vụ AI không trả lời thì khung chat báo "Chưa trả lời được vì không kết nối được dịch vụ AI", các trang khác vẫn dùng bình thường.
-- [ ] C24. Khi chưa có tài khoản nào, mở ứng dụng thì thấy mẫu Tạo tài khoản đầu tiên; tạo "Nguyễn Văn An" / `an` xong thì vào thẳng trang Biên bản, góc trên hiện "Nguyễn Văn An".
-- [ ] C25. Khi chưa đăng nhập, mở thẳng địa chỉ trang Thiết bị, file PDF hoặc gọi xuất Excel thì bị đưa về trang Đăng nhập (hoặc bị từ chối), không thấy dữ liệu.
-- [ ] C26. Khi nhập sai mật khẩu thì thấy "Sai tên đăng nhập hoặc mật khẩu"; sai lần thứ 5 liên tiếp thì thấy "Tạm khóa 5 phút", nhập đúng trong 5 phút đó vẫn không vào được.
-- [ ] C27. Khi `an` thêm tài khoản "Trần Thị Bình" / `binh` với mật khẩu tạm thì `binh` đăng nhập xong phải đổi mật khẩu mới vào được; mật khẩu dưới 8 ký tự thì báo "Mật khẩu cần ít nhất 8 ký tự".
-- [ ] C28. Khi `an` khóa `binh` thì `binh` đang mở ứng dụng ở máy khác bị đưa về trang Đăng nhập ở lần bấm tiếp theo và không đăng nhập lại được; `an` không thấy nút Khóa ở dòng của chính mình.
-- [ ] C29. Khi `binh` sửa một ô rồi xác nhận biên bản thì dòng đó trong thẻ Lịch sử có người sửa "Trần Thị Bình", và biên bản hiện "Xác nhận bởi Trần Thị Bình"; xuất Excel thì trang Biên bản có cột Người xác nhận ghi "Trần Thị Bình"; biên bản và lịch sử có từ trước ghi "Không rõ".
-- [ ] C30. Khi đăng nhập lần cuối cách đây hơn 7 ngày (dữ liệu thử) thì mở ứng dụng phải đăng nhập lại; khi bật lại máy chủ trong vòng 7 ngày thì không phải đăng nhập lại.
 
 ## Giai đoạn
 ### GĐ1. Tải lên, AI đọc, duyệt và xác nhận
@@ -157,15 +141,11 @@ Dữ liệu thử: file mẫu `samples/bien-ban-03.pdf`; các tiêu chí ghi "(d
 - Chức năng: F17
 - Hoàn thành khi: C22, C23
 
-### GĐ5. Đăng nhập và ghi tên người làm
-- Chức năng: F18, F19, F20
-- Hoàn thành khi: C24, C25, C26, C27, C28, C29, C30
-
 ## Để sau
 - Bảng giới hạn làm sẵn cho các loại khác (máy biến áp, máy cắt...). Hiện các loại này dùng giới hạn ghi trong biên bản.
 - Lưu thông số nhà chế tạo cho từng thiết bị để so điện trở cuộn dây đúng theo tiêu chuẩn.
 - Biểu đồ xu hướng giá trị đo theo thời gian.
 - Nhận dạng chữ ngay trên máy để tô vị trí chính xác hơn.
-- Phân quyền (ví dụ người chỉ được xem); quên mật khẩu tự lấy lại qua email; ghi người dùng chatbot.
+- Đăng nhập, phân quyền, ghi tên người xác nhận.
 - Nhắc lịch thử nghiệm định kỳ đến hạn.
 - Các mục chung không lưu riêng: mục 10 (dạng trình bày kết quả), quy tắc quyết định ở mục 12 (ILAC G8), mục 13 (thông tin khác). Vẫn xem được trên PDF.
