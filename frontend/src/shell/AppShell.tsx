@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Toaster } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { go, type AppConfig } from "./types"
@@ -49,6 +49,14 @@ export function AppShell({ config }: { config: AppConfig }) {
     </div>
   )
 
+  if (screen.bare) return (
+    <TooltipProvider>
+      <screen.component variant={variant} />
+      <Toaster richColors position="top-center" />
+    </TooltipProvider>
+  )
+  const UserMenu = config.userMenu
+
   return (
     <TooltipProvider>
       {variant.layout === "sidebar" ? (
@@ -62,6 +70,7 @@ export function AppShell({ config }: { config: AppConfig }) {
                 ))}
               </SidebarMenu></SidebarGroupContent></SidebarGroup>
             </SidebarContent>
+            {UserMenu && <SidebarFooter className="p-2"><UserMenu /></SidebarFooter>}
           </Sidebar>
           <SidebarInset>
             <header className="flex min-h-14 flex-wrap items-center gap-3 border-b px-4 py-2 lg:px-6"><SidebarTrigger /><h1 className="font-medium">{screen.label}</h1>{switcher}</header>
@@ -80,6 +89,7 @@ export function AppShell({ config }: { config: AppConfig }) {
               </nav>
             )}
             {switcher}
+            {UserMenu && <div className="ml-auto"><UserMenu /></div>}
           </header>
           <div className="mx-auto flex max-w-7xl flex-col">
             {variant.layout === "tabs" && (

@@ -10,8 +10,14 @@ export type Screen = {
   parent?: string
   /** Không lên menu (ví dụ đăng nhập) */
   hidden?: boolean
+  /** Hiện cả trang, không có menu và đầu trang (ví dụ đăng nhập) */
+  bare?: boolean
 }
-export type AppConfig = { name: string; subtitle?: string; icon: LucideIcon; screens: Screen[]; variants: Variant[] }
+export type AppConfig = {
+  name: string; subtitle?: string; icon: LucideIcon; screens: Screen[]; variants: Variant[]
+  /** Trình đơn người dùng ở chân menu trái hoặc cuối đầu trang */
+  userMenu?: ComponentType
+}
 
 /** Chuyển màn hình từ bất kỳ đâu */
 export const go = (screenId: string) => { location.hash = screenId }
