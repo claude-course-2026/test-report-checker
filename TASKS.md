@@ -35,7 +35,7 @@
 - [x] Giao diện: bong bóng chat góc phải dưới mọi trang, khung chat, bấm mở biên bản nguồn (F17)
 - [x] Thử thật một câu hỏi với dịch vụ AI (F17)
 
-## GĐ5. Đăng nhập và ghi tên người làm — đang làm
+## GĐ5. Đăng nhập và ghi tên người làm — xong
 - [x] Bảng tài khoản và phiên đăng nhập; người tải lên, người xác nhận, người sửa; migration (F18, F19, F20)
 - [x] Đăng nhập, tạo tài khoản đầu tiên, đăng xuất, đổi mật khẩu, chặn 5 phút khi sai 5 lần, hết hạn sau 7 ngày không dùng; mọi chức năng cần đăng nhập (F18)
 - [x] API tài khoản: thêm, đặt lại mật khẩu tạm, khóa và mở khóa (F19)
