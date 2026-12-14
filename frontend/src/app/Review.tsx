@@ -268,7 +268,7 @@ function ReviewReport({ id }: { id: number }) {
       {confirmed && unsaved > 0 && <p className="text-muted-foreground -mt-3 text-xs">Cảnh báo được tính lại sau khi bấm Lưu thay đổi.</p>}
       {d.status === "da_an" && <Alert><CircleAlert /><AlertTitle>Biên bản đang ẩn</AlertTitle><AlertDescription>Bấm Khôi phục để đưa trở lại danh sách và sửa được.</AlertDescription></Alert>}
       {/* Bộ chia tự đặt chiều cao 100% khung ngoài, nên khung ngoài phải có chiều cao cố định thì PDF mới cuộn bên trong */}
-      <div className="h-[calc(100svh-10rem)] min-h-[560px] overflow-hidden rounded-lg border">
+      <div className="h-[calc(100svh-12.5rem)] min-h-[520px] overflow-hidden rounded-lg border">
       <ResizablePanelGroup orientation="horizontal">
         <ResizablePanel defaultSize="45" minSize="30">
           <PdfView url={api.pdfUrl(d.id)} page={page} setPage={setPage} box={mark && mark.page === page ? mark.box : null} className="h-full rounded-none border-0" />

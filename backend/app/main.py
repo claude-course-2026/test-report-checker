@@ -361,6 +361,9 @@ def frontend(path: str):
     file = (DIST / path).resolve()
     if file.is_file() and file.is_relative_to(DIST):
         return FileResponse(file)
+    # File của bản giao diện cũ (trang mở từ trước khi cập nhật): báo không có, không trả trang chính
+    if path.startswith("assets/"):
+        raise HTTPException(404, "Không tìm thấy file giao diện. Tải lại trang để dùng bản mới.")
     if (DIST / "index.html").is_file():
         return FileResponse(DIST / "index.html")
     raise HTTPException(404, "Giao diện chưa được build")
