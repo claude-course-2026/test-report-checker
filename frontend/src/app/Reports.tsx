@@ -146,12 +146,13 @@ function ReportTable({ rows, any }: { rows: ReportItem[]; any: boolean }) {
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[22%]">Biên bản</TableHead>
-            <TableHead className="w-[19%]">Thiết bị</TableHead>
-            <TableHead className="w-[12%]">Ngày thử</TableHead>
-            <TableHead className="w-[9%]">Kết luận</TableHead>
-            <TableHead className="w-[10%]">Cảnh báo</TableHead>
-            <TableHead className="w-[11%]">Tải lên lúc</TableHead>
+            <TableHead className="w-[20%]">Biên bản</TableHead>
+            <TableHead className="w-[10%]">Xác nhận lúc</TableHead>
+            <TableHead className="w-[15%]">Thiết bị</TableHead>
+            <TableHead className="w-[11%]">Ngày thử</TableHead>
+            <TableHead className="w-[8%]">Kết luận</TableHead>
+            <TableHead className="w-[9%]">Cảnh báo</TableHead>
+            <TableHead className="w-[10%]">Tải lên lúc</TableHead>
             <TableHead className="w-[11%]">Trạng thái</TableHead>
             <TableHead className="w-32" />
           </TableRow>
@@ -160,6 +161,7 @@ function ReportTable({ rows, any }: { rows: ReportItem[]; any: boolean }) {
           {rows.map((r) => (
             <TableRow key={r.id} className="cursor-pointer" onClick={() => openReport(r.id)}>
               <TableCell><ReportName r={r} /></TableCell>
+              <TableCell className="text-sm whitespace-normal">{vnDateTime(r.confirmed_at)}</TableCell>
               <TableCell><DeviceCell r={r} /></TableCell>
               <TableCell className="text-sm whitespace-normal">{testDates(r)}</TableCell>
               <TableCell><ConclusionBadge k={r.ket_luan} /></TableCell>
